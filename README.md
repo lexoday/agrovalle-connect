@@ -102,7 +102,10 @@ Los mensajes usan Conventional Commits con SemVer: `feat:` para funcionalidad nu
 
 ```mermaid
 gitGraph
-    commit id: "develop"
+    commit id: "initial"
+    branch develop
+    checkout develop
+    commit id: "integracion"
     branch feature/HU-XX
     checkout feature/HU-XX
     commit id: "feat(api): historia"
