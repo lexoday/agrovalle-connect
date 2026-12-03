@@ -63,7 +63,8 @@
     .secondary-link { margin: 19px 0 0; color: var(--muted); text-align: center; }
     .text-button { border: 0; padding: 2px; color: var(--green); background: none; font-weight: 700; }
     .section-title { margin: 0 0 7px; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.15; letter-spacing: -1px; }
-    .catalog-head { margin: 0 0 26px; }
+    .catalog-head { margin: 0 0 26px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .catalog-publish { flex: 0 0 auto; }
     .catalog-head .intro { font-size: 18px; }
     .panel { border: 1px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: var(--shadow); }
     .filter-panel { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 14px; padding: 22px; }
@@ -109,6 +110,7 @@
     .own-product { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px; }
     .order-list { display: grid; gap: 14px; margin-top: 16px; }
     .order-card { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    #orderReceiptDialog { width: min(590px, calc(100vw - 28px)); }
     .order-card-header, .order-item, .order-total { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
     .order-card-header { align-items: flex-start; margin-bottom: 14px; }
     .order-card-header strong { display: block; margin-bottom: 5px; }
@@ -118,7 +120,10 @@
     .order-status.pending { color: #805a11; background: #fff2d3; }
     .order-items { display: grid; gap: 10px; }
     .order-item { padding: 10px 0; border-top: 1px solid var(--line); }
-    .order-item span { display: grid; gap: 4px; }
+    .order-item-product { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .order-product-art { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg, var(--mint-strong), #f0f6dc); font-size: 27px; }
+    .order-item-details { display: grid; gap: 4px; min-width: 0; }
+    .order-item-side { display: flex; align-items: center; gap: 12px; }
     .order-total { margin-top: 8px; padding-top: 13px; border-top: 1px solid var(--line); font-size: 18px; }
     .orders-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
     .orders-toolbar h3 { margin: 0; }
@@ -150,6 +155,7 @@
       .nav { flex-wrap: wrap; justify-content: flex-end; gap: 10px 18px; }
       .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .profile-layout { grid-template-columns: 1fr; }
+      .catalog-head { align-items: flex-start; }
     }
     @media (max-width: 620px) {
       .site-header { min-height: 0; padding: 14px 18px; flex-direction: column; gap: 12px; }
@@ -159,6 +165,7 @@
       .nav-link { font-size: 14px; }
       .nav .button { min-height: 40px; padding: 8px 12px; font-size: 14px; }
       .page-view { padding: 22px 16px 50px; }
+      .catalog-head { flex-direction: column; align-items: stretch; }
       .hero { margin: 3px auto 22px; }
       .registration-card { padding: 24px 19px; border-radius: 18px; }
       .card-heading h2 { font-size: 24px; }
@@ -169,7 +176,8 @@
       .produce-art { height: 170px; }
       .results-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
       .profile-aside, .profile-main { padding: 21px; }
-      .order-item { align-items: flex-start; }
+      .order-item, .order-item-side { align-items: flex-start; }
+      .order-item-side { flex-direction: column; gap: 8px; }
       .site-footer { padding: 18px 16px 24px; flex-direction: column; gap: 5px; }
       .about-panel { padding: 24px 20px; }
       .about-panel h1 { font-size: 34px; }
@@ -207,7 +215,7 @@
           <div class="field"><label for="producerName">Nombre completo</label><input id="producerName" name="nombre" autocomplete="name" placeholder="Ej. María Gómez" required maxlength="80"></div>
           <div class="field"><label for="producerIdNumber">Cédula</label><input id="producerIdNumber" name="cedula" inputmode="numeric" autocomplete="off" placeholder="Número de identificación" required maxlength="10"></div>
           <div class="field"><label for="producerEmail">Correo electrónico</label><input id="producerEmail" name="correo" type="email" autocomplete="email" placeholder="nombre@correo.com" required maxlength="120"></div>
-          <div class="field"><label for="producerMunicipality">Municipio</label><select id="producerMunicipality" name="municipio" required><option value="">Selecciona tu municipio</option><option>Dagua</option><option>Palmira</option><option>Buga</option><option>Tuluá</option><option>Caicedonia</option><option>Jamundí</option></select></div>
+          <div class="field"><label for="producerMunicipality">Municipio</label><select id="producerMunicipality" name="municipio" required><option value="">Selecciona tu municipio</option></select></div>
           <div class="field wide"><label for="farmName">Nombre de la finca <span class="muted">(opcional)</span></label><input id="farmName" name="nombreFinca" autocomplete="organization" placeholder="Ej. Finca La Esperanza" maxlength="120"></div>
           <div class="field wide"><label for="producerPassword">Contraseña</label><input id="producerPassword" name="password" type="password" autocomplete="new-password" placeholder="Ingresa una contraseña segura" required minlength="8" maxlength="72"></div>
         </div>
@@ -219,11 +227,12 @@
 
     <section class="page-view hidden" id="catalogView" aria-labelledby="catalogTitle">
       <div class="catalog-head">
-        <h1 class="section-title" id="catalogTitle">Encuentra productos frescos</h1>
-        <p class="intro">Cosechas locales, directamente de productores del Valle del Cauca.</p>
+        <div><h1 class="section-title" id="catalogTitle">Encuentra productos frescos</h1>
+          <p class="intro">Cosechas locales, directamente de productores del Valle del Cauca.</p></div>
+        <button class="button secondary catalog-publish" type="button" id="openPublishCatalog">Publicar cosecha</button>
       </div>
       <form class="panel filter-panel" id="catalogFilters">
-        <div class="field"><label for="filterMunicipality">Municipio</label><select id="filterMunicipality" name="municipio"><option value="">Todos los municipios</option><option>Dagua</option><option>Palmira</option><option>Buga</option><option>Tuluá</option><option>Caicedonia</option><option>Jamundí</option></select></div>
+        <div class="field"><label for="filterMunicipality">Municipio</label><select id="filterMunicipality" name="municipio"><option value="">Todos los municipios</option></select></div>
         <div class="field"><label for="filterCategory">Categoría</label><select id="filterCategory" name="categoria"><option value="">Todas las categorías</option><option>Frutas</option><option>Verduras</option><option>Granos</option><option>Hortalizas</option><option>Tubérculos</option></select></div>
         <button class="button" type="submit">Buscar productos</button>
       </form>
@@ -237,7 +246,7 @@
             <h3>Promedio de precios</h3><p>Compara el precio publicado por municipio y categoría.</p>
             <form id="averageForm">
               <div class="inline-fields">
-                <div class="field"><label for="averageMunicipality">Municipio</label><select id="averageMunicipality" required><option value="">Selecciona municipio</option><option>Dagua</option><option>Palmira</option><option>Buga</option><option>Tuluá</option><option>Caicedonia</option><option>Jamundí</option></select></div>
+                <div class="field"><label for="averageMunicipality">Municipio</label><select id="averageMunicipality" required><option value="">Selecciona municipio</option></select></div>
                 <div class="field"><label for="averageCategory">Categoría</label><select id="averageCategory" required><option value="">Selecciona categoría</option><option>Frutas</option><option>Verduras</option><option>Granos</option><option>Hortalizas</option><option>Tubérculos</option></select></div>
               </div>
               <div class="field" style="margin-top:13px"><label for="averageDays">Ventana en días</label><input id="averageDays" type="number" value="30" min="1" max="365" required></div>
@@ -248,7 +257,7 @@
           <article class="panel tool-card">
             <h3>Calcula el flete</h3><p>Estima el costo de transporte de una cosecha.</p>
             <form id="freightForm">
-              <div class="field"><label for="freightMunicipality">Municipio de origen</label><select id="freightMunicipality" required><option value="">Selecciona municipio</option><option>Dagua</option><option>Palmira</option><option>Buga</option><option>Tuluá</option><option>Caicedonia</option><option>Jamundí</option></select></div>
+              <div class="field"><label for="freightMunicipality">Municipio de origen</label><select id="freightMunicipality" required><option value="">Selecciona municipio</option></select></div>
               <div class="field" style="margin-top:13px"><label for="freightKilos">Cantidad en kg</label><input id="freightKilos" type="number" min="0.01" step="0.01" placeholder="Ej. 10" required></div>
               <button class="button secondary" type="submit">Calcular flete</button>
               <p class="tool-result" id="freightResult" aria-live="polite">Ingresa el municipio y los kilos.</p>
@@ -337,7 +346,7 @@
       <form class="dialog-form" id="publishForm">
         <div class="field"><label for="cropName">Nombre del producto</label><input id="cropName" name="nombre" placeholder="Ej. Mango Tommy" required maxlength="100"></div>
         <div class="field"><label for="cropCategory">Categoría</label><select id="cropCategory" name="categoria" required><option>Frutas</option><option>Verduras</option><option>Granos</option><option>Hortalizas</option><option>Tubérculos</option></select></div>
-        <div class="field"><label for="cropMunicipality">Municipio</label><select id="cropMunicipality" name="municipio" required><option>Dagua</option><option>Palmira</option><option>Buga</option><option>Tuluá</option><option>Caicedonia</option><option>Jamundí</option></select></div>
+        <div class="field"><label for="cropMunicipality">Municipio</label><select id="cropMunicipality" name="municipio" required><option value="">Selecciona municipio</option></select></div>
         <div class="inline-fields">
           <div class="field"><label for="cropPrice">Precio por kg (COP)</label><input id="cropPrice" name="precio" type="number" min="0.01" step="0.01" required></div>
           <div class="field"><label for="cropStock">Stock (kg)</label><input id="cropStock" name="cantidadKg" type="number" min="0.01" step="0.01" required></div>
@@ -360,6 +369,14 @@
     </div>
   </dialog>
 
+  <dialog id="orderReceiptDialog" aria-labelledby="orderReceiptTitle">
+    <div class="dialog-body">
+      <div class="dialog-header"><div><h2 id="orderReceiptTitle">Pedido confirmado</h2><p>Resumen de tu compra</p></div><button class="icon-button" type="button" data-close-dialog aria-label="Cerrar">×</button></div>
+      <div id="orderReceiptContent" class="order-list"></div>
+      <div class="modal-actions"><button class="button secondary" type="button" id="receiptOrders">Mis pedidos</button><button class="button" type="button" data-close-dialog>Seguir en el catálogo</button></div>
+    </div>
+  </dialog>
+
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
@@ -373,7 +390,18 @@
         pendingProduct: null,
         toastTimer: 0
       };
-      const municipalities = ['Dagua', 'Palmira', 'Buga', 'Tuluá', 'Caicedonia', 'Jamundí'];
+      const municipalities = [
+        'Alcalá', 'Andalucía', 'Ansermanuevo', 'Argelia', 'Bolívar', 'Buenaventura', 'Buga',
+        'Bugalagrande', 'Caicedonia', 'Cali', 'Calima El Darién', 'Candelaria', 'Cartago',
+        'Dagua', 'El Águila', 'El Cairo', 'El Cerrito', 'El Dovio', 'Florida', 'Ginebra',
+        'Guacarí', 'Jamundí', 'La Cumbre', 'La Unión', 'La Victoria', 'Obando', 'Palmira',
+        'Pradera', 'Restrepo', 'Riofrío', 'Roldanillo', 'San Pedro', 'Sevilla', 'Toro',
+        'Trujillo', 'Tuluá', 'Ulloa', 'Versalles', 'Vijes', 'Yotoco', 'Yumbo', 'Zarzal'
+      ];
+      ['producerMunicipality', 'filterMunicipality', 'averageMunicipality', 'cropMunicipality']
+        .forEach((id) => municipalities.forEach((name) => $(id).add(new Option(name, name))));
+      ['Dagua', 'Palmira', 'Buga']
+        .forEach((name) => $('freightMunicipality').add(new Option(name, name)));
       const formatMoney = (amount) => new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(Number(amount || 0));
       const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
@@ -485,7 +513,8 @@
             const date = order.fechaCreacion ? dateFormat.format(new Date(order.fechaCreacion)) : 'Fecha no disponible';
             const items = order.items.map((item) => {
               const subtotal = Number(item.cantidadKg) * Number(item.precioUnitario);
-              return `<div class="order-item"><span><strong>${escapeHtml(item.producto)}</strong><small>${escapeHtml(item.cantidadKg)} kg × $${formatMoney(item.precioUnitario)} / kg</small></span><strong>$${formatMoney(subtotal)}</strong></div>`;
+              const art = produceEmoji({ nombre: item.producto });
+              return `<div class="order-item"><div class="order-item-product"><span class="order-product-art" aria-hidden="true">${art}</span><span class="order-item-details"><strong>${escapeHtml(item.producto)}</strong><small>${escapeHtml(item.cantidadKg)} kg × $${formatMoney(item.precioUnitario)} / kg</small></span></div><div class="order-item-side"><strong>$${formatMoney(subtotal)}</strong><button class="button secondary small" type="button" data-reorder-product="${Number(item.productoId)}" data-reorder-quantity="${Number(item.cantidadKg)}">Pedir de nuevo</button></div></div>`;
             }).join('');
             const statusClass = isConfirmed ? 'confirmed' : 'pending';
             const statusLabel = isConfirmed ? 'Confirmado' : 'Pendiente';
@@ -514,6 +543,36 @@
         const ownerButton = product.productorId ? `<button class="button secondary small" type="button" data-producer="${Number(product.productorId)}">Ver productor</button>` : '';
         const orderButton = `<button class="button small" type="button" data-order="${Number(product.id)}">Pedir cosecha</button>`;
         return `<article class="product-card"><div class="produce-art" aria-hidden="true">${produceEmoji(product)}</div><div class="product-body"><span class="tag">${escapeHtml(product.categoria)} · ${escapeHtml(product.municipio)}</span><h3>${escapeHtml(product.nombre)}</h3><p class="product-owner">${escapeHtml(owner)}</p><p class="price">$${formatMoney(product.precio)} <small>/ kg</small></p><p class="stock">${escapeHtml(product.cantidadKg)} kg disponibles</p><div class="product-actions">${ownerButton}${orderButton}</div></div></article>`;
+      }
+
+      function openOrderDialog(product, preferredQuantity = 0) {
+        if (!product) return;
+        state.pendingProduct = product;
+        $('orderProductSummary').textContent = `${product.nombre} · $${formatMoney(product.precio)} / kg · ${product.cantidadKg} kg disponibles`;
+        $('orderQuantity').max = product.cantidadKg;
+        const suggested = Number(preferredQuantity);
+        const available = Number(product.cantidadKg);
+        const quantity = suggested > 0 && suggested <= available ? suggested : 0;
+        $('orderQuantity').value = quantity || '';
+        $('orderQuote').textContent = quantity
+          ? `Total estimado: $${formatMoney(quantity * Number(product.precio))}`
+          : suggested > available
+            ? 'El stock actual es menor que tu pedido anterior. Ajusta la cantidad disponible.'
+            : 'El total se calcula al crear el pedido.';
+        $('orderError').classList.add('hidden');
+        $('orderDialog').showModal();
+      }
+
+      function openOrderReceipt(order) {
+        const dateFormat = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+        const date = order.fechaCreacion ? dateFormat.format(new Date(order.fechaCreacion)) : 'Ahora';
+        const items = order.items.map((item) => {
+          const subtotal = Number(item.cantidadKg) * Number(item.precioUnitario);
+          const art = produceEmoji({ nombre: item.producto });
+          return `<div class="order-item"><div class="order-item-product"><span class="order-product-art" aria-hidden="true">${art}</span><span class="order-item-details"><strong>${escapeHtml(item.producto)}</strong><small>${escapeHtml(item.cantidadKg)} kg × $${formatMoney(item.precioUnitario)} / kg</small></span></div><strong>$${formatMoney(subtotal)}</strong></div>`;
+        }).join('');
+        $('orderReceiptContent').innerHTML = `<article class="order-card"><div class="order-card-header"><div><strong>Pedido #${Number(order.id)}</strong><small>${escapeHtml(date)}</small></div><span class="order-status confirmed">Confirmado</span></div><div class="order-items">${items}</div><div class="order-total"><span>Total</span><strong>$${formatMoney(order.total)}</strong></div></article>`;
+        $('orderReceiptDialog').showModal();
       }
 
       async function loadProducts() {
@@ -658,6 +717,19 @@
       });
 
       $('openPublish').addEventListener('click', () => $('publishDialog').showModal());
+      $('openPublishCatalog').addEventListener('click', () => {
+        if (state.claims?.productorId) {
+          $('publishDialog').showModal();
+          return;
+        }
+        setView('home');
+        toast(
+          'Publica tu cosecha',
+          state.claims?.compradorId
+            ? 'Esta opción es para productores. Registra una cuenta de productor y luego inicia sesión con ella.'
+            : 'Crea una cuenta de productor en Inicio para publicar tus cosechas.'
+        );
+      });
       $('publishForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         if (!state.claims?.productorId) { toast('Inicia sesión como productor', 'Solo una cuenta de productor puede publicar cosechas.', true); return; }
@@ -670,6 +742,7 @@
           $('publishDialog').close();
           event.currentTarget.reset();
           await loadProfile();
+          await loadProducts();
           toast('Cosecha publicada', `${product.nombre} ya aparece en el catálogo.`);
         } catch (error) { $('publishError').textContent = error.message; $('publishError').classList.remove('hidden'); }
         finally { button.disabled = false; }
@@ -689,13 +762,22 @@
         if (!state.claims?.compradorId) { toast('Inicia sesión como comprador', 'Crea una cuenta de comprador para solicitar esta cosecha.', true); showLogin(); return; }
         const product = state.products.find((item) => Number(item.id) === Number(orderButton.dataset.order));
         if (!product) return;
-        state.pendingProduct = product;
-        $('orderProductSummary').textContent = `${product.nombre} · $${formatMoney(product.precio)} / kg · ${product.cantidadKg} kg disponibles`;
-        $('orderQuantity').max = product.cantidadKg;
-        $('orderQuantity').value = '';
-        $('orderQuote').textContent = 'El total se calcula al crear el pedido.';
-        $('orderError').classList.add('hidden');
-        $('orderDialog').showModal();
+        openOrderDialog(product);
+      });
+
+      $('buyerOrders').addEventListener('click', async (event) => {
+        const reorderButton = event.target.closest('[data-reorder-product]');
+        if (!reorderButton) return;
+        setView('catalog');
+        $('filterMunicipality').value = '';
+        $('filterCategory').value = '';
+        await loadProducts();
+        const product = state.products.find((item) => Number(item.id) === Number(reorderButton.dataset.reorderProduct));
+        if (!product || Number(product.cantidadKg) <= 0) {
+          toast('Cosecha no disponible', 'El producto ya no tiene inventario disponible.', true);
+          return;
+        }
+        openOrderDialog(product, Number(reorderButton.dataset.reorderQuantity));
       });
 
       $('orderQuantity').addEventListener('input', () => {
@@ -717,14 +799,17 @@
           $('orderDialog').close();
           await loadProducts();
           await loadBuyerOrders();
-          setView('profile');
-          toast('Pedido confirmado', `Pedido #${confirmed.id} guardado en Mis pedidos.`);
+          openOrderReceipt(confirmed);
         } catch (error) { $('orderError').textContent = error.message; $('orderError').classList.remove('hidden'); }
         finally { button.disabled = false; }
       });
 
       $('profileCatalogButton').addEventListener('click', () => setView('catalog'));
       $('refreshOrders').addEventListener('click', loadBuyerOrders);
+      $('receiptOrders').addEventListener('click', () => {
+        $('orderReceiptDialog').close();
+        setView('profile');
+      });
 
       async function boot() {
         updateAuthButton();

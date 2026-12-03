@@ -14,6 +14,8 @@ import jakarta.persistence.LockModeType;
 /** Acceso a datos de productos. */
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
+  boolean existsByNombreIgnoreCase(String nombre);
+
   List<Producto> findByMunicipioNombreIgnoreCaseAndCategoriaNombreIgnoreCase(
       String municipio, String categoria);
 
