@@ -63,7 +63,8 @@
     .secondary-link { margin: 19px 0 0; color: var(--muted); text-align: center; }
     .text-button { border: 0; padding: 2px; color: var(--green); background: none; font-weight: 700; }
     .section-title { margin: 0 0 7px; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.15; letter-spacing: -1px; }
-    .catalog-head { margin: 0 0 26px; }
+    .catalog-head { margin: 0 0 26px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .catalog-publish { flex: 0 0 auto; }
     .catalog-head .intro { font-size: 18px; }
     .panel { border: 1px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: var(--shadow); }
     .filter-panel { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 14px; padding: 22px; }
@@ -154,6 +155,7 @@
       .nav { flex-wrap: wrap; justify-content: flex-end; gap: 10px 18px; }
       .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .profile-layout { grid-template-columns: 1fr; }
+      .catalog-head { align-items: flex-start; }
     }
     @media (max-width: 620px) {
       .site-header { min-height: 0; padding: 14px 18px; flex-direction: column; gap: 12px; }
@@ -163,6 +165,7 @@
       .nav-link { font-size: 14px; }
       .nav .button { min-height: 40px; padding: 8px 12px; font-size: 14px; }
       .page-view { padding: 22px 16px 50px; }
+      .catalog-head { flex-direction: column; align-items: stretch; }
       .hero { margin: 3px auto 22px; }
       .registration-card { padding: 24px 19px; border-radius: 18px; }
       .card-heading h2 { font-size: 24px; }
@@ -212,7 +215,7 @@
           <div class="field"><label for="producerName">Nombre completo</label><input id="producerName" name="nombre" autocomplete="name" placeholder="Ej. María Gómez" required maxlength="80"></div>
           <div class="field"><label for="producerIdNumber">Cédula</label><input id="producerIdNumber" name="cedula" inputmode="numeric" autocomplete="off" placeholder="Número de identificación" required maxlength="10"></div>
           <div class="field"><label for="producerEmail">Correo electrónico</label><input id="producerEmail" name="correo" type="email" autocomplete="email" placeholder="nombre@correo.com" required maxlength="120"></div>
-          <div class="field"><label for="producerMunicipality">Municipio</label><select id="producerMunicipality" name="municipio" required><option value="">Selecciona tu municipio</option><option>Dagua</option><option>Palmira</option><option>Buga</option><option>Tuluá</option><option>Caicedonia</option><option>Jamundí</option></select></div>
+          <div class="field"><label for="producerMunicipality">Municipio</label><select id="producerMunicipality" name="municipio" required><option value="">Selecciona tu municipio</option></select></div>
           <div class="field wide"><label for="farmName">Nombre de la finca <span class="muted">(opcional)</span></label><input id="farmName" name="nombreFinca" autocomplete="organization" placeholder="Ej. Finca La Esperanza" maxlength="120"></div>
           <div class="field wide"><label for="producerPassword">Contraseña</label><input id="producerPassword" name="password" type="password" autocomplete="new-password" placeholder="Ingresa una contraseña segura" required minlength="8" maxlength="72"></div>
         </div>
@@ -224,11 +227,12 @@
 
     <section class="page-view hidden" id="catalogView" aria-labelledby="catalogTitle">
       <div class="catalog-head">
-        <h1 class="section-title" id="catalogTitle">Encuentra productos frescos</h1>
-        <p class="intro">Cosechas locales, directamente de productores del Valle del Cauca.</p>
+        <div><h1 class="section-title" id="catalogTitle">Encuentra productos frescos</h1>
+          <p class="intro">Cosechas locales, directamente de productores del Valle del Cauca.</p></div>
+        <button class="button secondary catalog-publish" type="button" id="openPublishCatalog">Publicar cosecha</button>
       </div>
       <form class="panel filter-panel" id="catalogFilters">
-        <div class="field"><label for="filterMunicipality">Municipio</label><select id="filterMunicipality" name="municipio"><option value="">Todos los municipios</option><option>Dagua</option><option>Palmira</option><option>Buga</option><option>Tuluá</option><option>Caicedonia</option><option>Jamundí</option></select></div>
+        <div class="field"><label for="filterMunicipality">Municipio</label><select id="filterMunicipality" name="municipio"><option value="">Todos los municipios</option></select></div>
         <div class="field"><label for="filterCategory">Categoría</label><select id="filterCategory" name="categoria"><option value="">Todas las categorías</option><option>Frutas</option><option>Verduras</option><option>Granos</option><option>Hortalizas</option><option>Tubérculos</option></select></div>
         <button class="button" type="submit">Buscar productos</button>
       </form>
@@ -242,7 +246,7 @@
             <h3>Promedio de precios</h3><p>Compara el precio publicado por municipio y categoría.</p>
             <form id="averageForm">
               <div class="inline-fields">
-                <div class="field"><label for="averageMunicipality">Municipio</label><select id="averageMunicipality" required><option value="">Selecciona municipio</option><option>Dagua</option><option>Palmira</option><option>Buga</option><option>Tuluá</option><option>Caicedonia</option><option>Jamundí</option></select></div>
+                <div class="field"><label for="averageMunicipality">Municipio</label><select id="averageMunicipality" required><option value="">Selecciona municipio</option></select></div>
                 <div class="field"><label for="averageCategory">Categoría</label><select id="averageCategory" required><option value="">Selecciona categoría</option><option>Frutas</option><option>Verduras</option><option>Granos</option><option>Hortalizas</option><option>Tubérculos</option></select></div>
               </div>
               <div class="field" style="margin-top:13px"><label for="averageDays">Ventana en días</label><input id="averageDays" type="number" value="30" min="1" max="365" required></div>
@@ -253,7 +257,7 @@
           <article class="panel tool-card">
             <h3>Calcula el flete</h3><p>Estima el costo de transporte de una cosecha.</p>
             <form id="freightForm">
-              <div class="field"><label for="freightMunicipality">Municipio de origen</label><select id="freightMunicipality" required><option value="">Selecciona municipio</option><option>Dagua</option><option>Palmira</option><option>Buga</option><option>Tuluá</option><option>Caicedonia</option><option>Jamundí</option></select></div>
+              <div class="field"><label for="freightMunicipality">Municipio de origen</label><select id="freightMunicipality" required><option value="">Selecciona municipio</option></select></div>
               <div class="field" style="margin-top:13px"><label for="freightKilos">Cantidad en kg</label><input id="freightKilos" type="number" min="0.01" step="0.01" placeholder="Ej. 10" required></div>
               <button class="button secondary" type="submit">Calcular flete</button>
               <p class="tool-result" id="freightResult" aria-live="polite">Ingresa el municipio y los kilos.</p>
@@ -342,7 +346,7 @@
       <form class="dialog-form" id="publishForm">
         <div class="field"><label for="cropName">Nombre del producto</label><input id="cropName" name="nombre" placeholder="Ej. Mango Tommy" required maxlength="100"></div>
         <div class="field"><label for="cropCategory">Categoría</label><select id="cropCategory" name="categoria" required><option>Frutas</option><option>Verduras</option><option>Granos</option><option>Hortalizas</option><option>Tubérculos</option></select></div>
-        <div class="field"><label for="cropMunicipality">Municipio</label><select id="cropMunicipality" name="municipio" required><option>Dagua</option><option>Palmira</option><option>Buga</option><option>Tuluá</option><option>Caicedonia</option><option>Jamundí</option></select></div>
+        <div class="field"><label for="cropMunicipality">Municipio</label><select id="cropMunicipality" name="municipio" required><option value="">Selecciona municipio</option></select></div>
         <div class="inline-fields">
           <div class="field"><label for="cropPrice">Precio por kg (COP)</label><input id="cropPrice" name="precio" type="number" min="0.01" step="0.01" required></div>
           <div class="field"><label for="cropStock">Stock (kg)</label><input id="cropStock" name="cantidadKg" type="number" min="0.01" step="0.01" required></div>
@@ -386,7 +390,18 @@
         pendingProduct: null,
         toastTimer: 0
       };
-      const municipalities = ['Dagua', 'Palmira', 'Buga', 'Tuluá', 'Caicedonia', 'Jamundí'];
+      const municipalities = [
+        'Alcalá', 'Andalucía', 'Ansermanuevo', 'Argelia', 'Bolívar', 'Buenaventura', 'Buga',
+        'Bugalagrande', 'Caicedonia', 'Cali', 'Calima El Darién', 'Candelaria', 'Cartago',
+        'Dagua', 'El Águila', 'El Cairo', 'El Cerrito', 'El Dovio', 'Florida', 'Ginebra',
+        'Guacarí', 'Jamundí', 'La Cumbre', 'La Unión', 'La Victoria', 'Obando', 'Palmira',
+        'Pradera', 'Restrepo', 'Riofrío', 'Roldanillo', 'San Pedro', 'Sevilla', 'Toro',
+        'Trujillo', 'Tuluá', 'Ulloa', 'Versalles', 'Vijes', 'Yotoco', 'Yumbo', 'Zarzal'
+      ];
+      ['producerMunicipality', 'filterMunicipality', 'averageMunicipality', 'cropMunicipality']
+        .forEach((id) => municipalities.forEach((name) => $(id).add(new Option(name, name))));
+      ['Dagua', 'Palmira', 'Buga']
+        .forEach((name) => $('freightMunicipality').add(new Option(name, name)));
       const formatMoney = (amount) => new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(Number(amount || 0));
       const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
@@ -702,6 +717,19 @@
       });
 
       $('openPublish').addEventListener('click', () => $('publishDialog').showModal());
+      $('openPublishCatalog').addEventListener('click', () => {
+        if (state.claims?.productorId) {
+          $('publishDialog').showModal();
+          return;
+        }
+        setView('home');
+        toast(
+          'Publica tu cosecha',
+          state.claims?.compradorId
+            ? 'Esta opción es para productores. Registra una cuenta de productor y luego inicia sesión con ella.'
+            : 'Crea una cuenta de productor en Inicio para publicar tus cosechas.'
+        );
+      });
       $('publishForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         if (!state.claims?.productorId) { toast('Inicia sesión como productor', 'Solo una cuenta de productor puede publicar cosechas.', true); return; }
@@ -714,6 +742,7 @@
           $('publishDialog').close();
           event.currentTarget.reset();
           await loadProfile();
+          await loadProducts();
           toast('Cosecha publicada', `${product.nombre} ya aparece en el catálogo.`);
         } catch (error) { $('publishError').textContent = error.message; $('publishError').classList.remove('hidden'); }
         finally { button.disabled = false; }

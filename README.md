@@ -16,7 +16,7 @@ La intermediación extensa reduce el margen del agricultor; la oferta de cosecha
 
 - Registro e inicio de sesión de productores y compradores con autenticación JWT.
 - Publicación de cosechas protegida por JWT y consulta pública del catálogo.
-- Filtros por municipio y categoría, más consulta de precio promedio.
+- Filtros por los 42 municipios del Valle del Cauca y categoría, más consulta de precio promedio.
 - Creación y confirmación de pedidos con validación y reserva transaccional de inventario.
 - Notificación desacoplada al confirmar pedidos mediante eventos de Spring.
 - Cálculo de fletes por estrategias de municipio.
@@ -59,6 +59,7 @@ mvn spring-boot:run
 También puedes ejecutar `mvn clean verify` para compilar, correr las pruebas, Checkstyle y el umbral JaCoCo. Flyway aplica las migraciones de `src/main/resources/db/migration`; Hibernate valida el esquema. `.env` está excluido de Git y no debe publicarse.
 
 Docker Compose es opcional. Si Docker está instalado, `docker compose up --build` levanta la aplicación y PostgreSQL.
+Con el perfil local de Compose se cargan ocho cosechas de muestra marcadas como demo para recorrer el catálogo; esos registros no se agregan a Producción. En el catálogo, el botón **Publicar cosecha** lleva al registro de productor y, con una sesión de productor iniciada, abre el formulario para publicar.
 
 ## API principal
 
