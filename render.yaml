@@ -2,7 +2,7 @@ services:
   - type: web
     name: agrovalle-connect
     runtime: docker
-    branch: feature/deploy-render
+    branch: develop
     region: ohio
     plan: free
     autoDeployTrigger: off
