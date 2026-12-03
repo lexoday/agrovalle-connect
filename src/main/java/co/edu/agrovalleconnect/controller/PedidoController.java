@@ -5,10 +5,12 @@ import co.edu.agrovalleconnect.dto.PedidoRespuestaDTO;
 import co.edu.agrovalleconnect.service.PedidoService;
 import jakarta.validation.Valid;
 import java.net.URI;
-import org.springframework.http.ResponseEntity;
+import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -48,6 +50,17 @@ public class PedidoController {
       return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
     return ResponseEntity.ok(pedidoService.confirmar(id, compradorId));
+  }
+
+  /** Lista solo los pedidos que pertenecen al comprador autenticado. */
+  @GetMapping("/mis-pedidos")
+  public ResponseEntity<List<PedidoRespuestaDTO>> misPedidos(
+      @AuthenticationPrincipal final Jwt jwt) {
+    Long compradorId = idComprador(jwt);
+    if (compradorId == null) {
+      return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+    }
+    return ResponseEntity.ok(pedidoService.listarPorComprador(compradorId));
   }
 
   private Long idComprador(final Jwt jwt) {
