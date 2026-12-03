@@ -2,12 +2,10 @@
 set -eu
 
 case "${DB_URL:-}" in
-  postgresql://*)
-    DB_URL="jdbc:${DB_URL}"
-    export DB_URL
-    ;;
-  postgres://*)
-    DB_URL="jdbc:postgresql://${DB_URL#postgres://}"
+  postgresql://*|postgres://*)
+    DB_CONNECTION="${DB_URL#*://}"
+    DB_CONNECTION="${DB_CONNECTION#*@}"
+    DB_URL="jdbc:postgresql://${DB_CONNECTION}"
     export DB_URL
     ;;
 esac
