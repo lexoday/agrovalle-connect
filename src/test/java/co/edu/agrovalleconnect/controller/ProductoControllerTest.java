@@ -10,11 +10,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 import co.edu.agrovalleconnect.dto.ProductoDTO;
 import co.edu.agrovalleconnect.dto.ProductoRegistroDTO;
 import co.edu.agrovalleconnect.exception.ProductorNoEncontradoException;
 import co.edu.agrovalleconnect.service.ProductoService;
+import co.edu.agrovalleconnect.config.SecurityConfig;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -22,11 +24,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Pruebas MockMvc de publicación (HU-02) y filtro de catálogo (HU-04). */
 @WebMvcTest(ProductoController.class)
+@Import(SecurityConfig.class)
 class ProductoControllerTest {
 
   private static final String JSON_COSECHA =
@@ -45,7 +49,8 @@ class ProductoControllerTest {
     when(service.publicar(any(ProductoRegistroDTO.class))).thenReturn(creado);
 
     mockMvc
-        .perform(post("/api/v1/productos").contentType(MediaType.APPLICATION_JSON).content(JSON_COSECHA))
+        .perform(post("/api/v1/productos").with(jwt().jwt(token -> token.claim("productorId", 1L)))
+            .contentType(MediaType.APPLICATION_JSON).content(JSON_COSECHA))
         .andExpect(status().isCreated())
         .andExpect(header().string("Location", "/api/v1/productos/1"))
         .andExpect(jsonPath("$.nombre").value("Mango"));
@@ -55,7 +60,8 @@ class ProductoControllerTest {
   @DisplayName("Dada una cosecha sin campos obligatorios, cuando se publica, entonces responde 400")
   void cosechaInvalidaResponde400() throws Exception {
     mockMvc
-        .perform(post("/api/v1/productos").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        .perform(post("/api/v1/productos").with(jwt().jwt(token -> token.claim("productorId", 1L)))
+            .contentType(MediaType.APPLICATION_JSON).content("{}"))
         .andExpect(status().isBadRequest());
     verify(service, never()).publicar(any(ProductoRegistroDTO.class));
   }
@@ -67,8 +73,22 @@ class ProductoControllerTest {
         .thenThrow(new ProductorNoEncontradoException("No existe productor con id 1"));
 
     mockMvc
-        .perform(post("/api/v1/productos").contentType(MediaType.APPLICATION_JSON).content(JSON_COSECHA))
+        .perform(post("/api/v1/productos").with(jwt().jwt(token -> token.claim("productorId", 1L)))
+            .contentType(MediaType.APPLICATION_JSON).content(JSON_COSECHA))
         .andExpect(status().isNotFound());
+  }
+
+  @Test
+  @DisplayName("Un productor no puede publicar en nombre de otro")
+  void rechazaPublicacionConProductorAjenoAlToken() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/v1/productos")
+                .with(jwt().jwt(token -> token.claim("productorId", 2L)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(JSON_COSECHA))
+        .andExpect(status().isForbidden());
+    verify(service, never()).publicar(any(ProductoRegistroDTO.class));
   }
 
   @Test

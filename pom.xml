@@ -9,9 +9,9 @@
     </parent>
     <groupId>co.edu.agrovalleconnect</groupId>
     <artifactId>agrovalle-connect</artifactId>
-    <version>0.1.0</version>
+    <version>3.0.0-final</version>
     <name>AgroValle Connect</name>
-    <description>Plataforma que conecta agricultores del Valle del Cauca con comerciantes urbanos</description>
+    <description>Plataforma web agrícola para productores y compradores del Valle del Cauca</description>
     <properties>
         <java.version>17</java.version>
     </properties>
@@ -26,6 +26,14 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
         <!--  Validación de datos de entrada  -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -35,6 +43,14 @@
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
         </dependency>
         <!--  Base de datos PostgreSQL  -->
         <dependency>
@@ -46,6 +62,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

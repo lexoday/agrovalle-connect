@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agrovalle
+      POSTGRES_USER: agrovalle
+      POSTGRES_PASSWORD: agrovalle-local
+    ports:
+      - "5432:5432"
+    volumes:
+      - agrovalle-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agrovalle -d agrovalle"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_URL: jdbc:postgresql://postgres:5432/agrovalle
+      DB_USERNAME: agrovalle
+      DB_PASSWORD: agrovalle-local
+      JWT_SECRET: agrovalle-local-compose-key-change-before-production-2026
+    ports:
+      - "8080:8080"
+volumes:
+  agrovalle-data:

@@ -1,100 +1,70 @@
 # AgroValle Connect
 
-![build](https://img.shields.io/badge/build-passing-brightgreen)
-![java](https://img.shields.io/badge/Java-17-orange)
-![spring](https://img.shields.io/badge/Spring%20Boot-3.3-brightgreen)
-![license](https://img.shields.io/badge/status-Sprint%200-blue)
+AgroValle Connect conecta productores agrícolas del Valle del Cauca con compradores urbanos. El proyecto expone una API REST en Java 17 y Spring Boot 3, persiste datos en PostgreSQL mediante JPA y Flyway, y ofrece un cliente web para recorrer el flujo principal.
 
-## Visión del Producto
+## Funcionalidades disponibles
 
-> Para **productores del Valle del Cauca**,
-> Que **necesitan vender directo sin intermediarios**,
-> AgroValle Connect es **una plataforma web en Java**,
-> Que **conecta oferta y demanda agrícola a precio justo**,
-> A diferencia de **los intermediarios tradicionales de la cadena de comercialización**,
-> Nuestro producto **garantiza trazabilidad y contratos de API transparentes**.
+- Registro de productores y autenticación con JWT de una hora.
+- Registro de compradores comerciales por NIT, con hash BCrypt.
+- Consulta pública y filtrado de cosechas por municipio y categoría.
+- Publicación de cosechas protegida por JWT.
+- Consulta de precio promedio por municipio y categoría.
+- Creación de pedidos con varias líneas y confirmación transaccional con bloqueo de inventario.
+- Evento de pedido confirmado para notificación desacoplada mediante Observer.
+- Cálculo de fletes por estrategias municipales.
+- Endpoint de estado de aplicación y PostgreSQL: `GET /api/v1/estado`.
 
-## Problemática
+## Requisitos locales
 
-El Valle del Cauca es una zona de alta producción agrícola, pero la cadena de comercialización actual tiene tres fallas principales: intermediación excesiva que reduce el margen del agricultor, falta de visibilidad de la oferta en tiempo real, y ausencia de trazabilidad logística en los despachos. AgroValle Connect resuelve esto conectando directamente a agricultores de municipios como Dagua, Palmira, Buga, Tuluá, Caicedonia y Jamundí con comerciantes y restaurantes de Cali y alrededores.
+- JDK 17
+- Maven 3.9 o superior
+- PostgreSQL 15 o superior
 
-## Integrantes del Equipo
+Crea una base de datos llamada `agrovalle`. Copia `.env.example` a `.env`, reemplaza `DB_PASSWORD` por la contraseña de PostgreSQL de tu equipo y cambia `JWT_SECRET` por una clave local de al menos 32 caracteres. `.env` se carga al ejecutar desde la raíz del proyecto y está ignorado por Git:
 
-| Nombre                           | Rol           |
-| -------------------------------- | ------------- |
-| Esteban Díaz Salcedo             | Desarrollador |
-| Jhor Sebastián Maturana González | Desarrollador |
-| César Andrés Mosquera Mina       | Desarrollador |
-| Mateo Castro Pedroza             | Desarrollador |
-
-## Stack Tecnológico
-
-- **Backend:** Java 17 + Spring Boot 3.3
-- **Base de datos:** PostgreSQL
-- **Build:** Maven
-- **Calidad:** Checkstyle (Google Java Style) + Husky
-- **Pruebas:** JUnit 5 + JaCoCo (cobertura mínima 60%)
-
-## Estrategia de Control de Versiones: GitFlow
-
-Elegimos **GitFlow** en lugar de Trunk-Based Development porque el curso exige lanzamientos versionados (v1.0.0, v1.1.0, etc.) y un control claro entre lo que está en desarrollo y lo que está en producción. Cada Historia de Usuario se implementa en su propia rama `feature/HU-XX`, se integra a `develop`, y al cerrar un incremento se estabiliza en una rama `release/` antes de fusionarse a `main`. Esto minimiza el riesgo de romper la rama principal y facilita revisar cada funcionalidad de forma aislada mediante Pull Requests.
-
-```mermaid
-gitGraph
-    commit id: "Initial"
-    branch develop
-    checkout develop
-    commit id: "Setup-Project"
-    branch feature/HU-01
-    checkout feature/HU-01
-    commit id: "feat: logic-hu-01"
-    checkout develop
-    merge feature/HU-01
-    branch release/v1.0.0
-    checkout release/v1.0.0
-    commit id: "fix: minor-bug"
-    checkout main
-    merge release/v1.0.0 tag: "v1.0.0"
-    checkout develop
-    merge release/v1.0.0
+```powershell
+Copy-Item .env.example .env
+# Edita .env y coloca tu contraseña local de PostgreSQL.
+mvn spring-boot:run
 ```
 
-## Convención de Commits
+Flyway aplica automáticamente `src/main/resources/db/migration`. Hibernate valida el esquema y no lo crea ni altera.
 
-Usamos [Conventional Commits](https://www.conventionalcommits.org/) ligado a Versionamiento Semántico (SemVer):
+Para ejecutar aplicación y PostgreSQL en contenedores locales, usa `docker compose up --build`.
 
-- `feat:` nueva funcionalidad (incrementa MINOR)
-- `fix:` corrección de errores (incrementa PATCH)
-- `docs:`, `style:`, `refactor:`, `test:`, `chore:` no afectan la versión pública
-- `BREAKING CHANGE:` cambio incompatible (incrementa MAJOR)
+## API y demo
 
-Ejemplo: `feat(api): implementar endpoint de registro de agricultores`
+La aplicación incluye el cliente web en `/`. Flujo sugerido: registrar productor, iniciar sesión, publicar una cosecha, filtrar el catálogo, consultar promedio y crear/confirmar un pedido. El token JWT se conserva en `sessionStorage` durante la pestaña abierta.
 
-## Cómo correr el proyecto
+| Método | Ruta | Acceso |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Público |
+| POST | `/api/v1/compradores` | Público |
+| POST | `/api/v1/auth/login` | Público |
+| GET | `/api/v1/productos?municipio=Dagua&categoria=Frutas` | Público |
+| POST | `/api/v1/productos` | Bearer JWT |
+| GET | `/api/v1/precios/promedio?municipio=Dagua&categoria=Frutas&dias=30` | Público |
+| POST | `/api/v1/pedidos` | Bearer JWT |
+| POST | `/api/v1/pedidos/{id}/confirmar` | Bearer JWT |
+| GET | `/api/v1/estado` | Público |
 
-La estructura PostgreSQL de instalación nueva está en [`docs/diseno/schema.sql`](./docs/diseno/schema.sql). Para una base existente que todavía use el esquema anterior, primero haz una copia de seguridad y revisa [`docs/diseno/schema-migration-v2.sql`](./docs/diseno/schema-migration-v2.sql); no ejecutes el script de instalación nueva sobre tablas existentes.
+La respuesta de login entrega `{ "accessToken": "...", "tokenType": "Bearer", "expiresIn": 3600 }`. En Postman agrega `Authorization: Bearer <accessToken>` a las rutas protegidas.
 
-```bash
-# Compilar y correr pruebas
-mvn clean install
+## Construcción y calidad
 
-# Levantar la aplicación
-mvn spring-boot:run
-
-# Verificar estilo de código
+```powershell
+mvn clean verify
 mvn checkstyle:check
 ```
 
-## Configuración de Husky (hooks de calidad)
+JaCoCo publica el informe en `target/site/jacoco/`; la configuración exige al menos 60% de instrucciones y ramas. GitHub Actions ejecuta CI en `main` y `develop` y en solicitudes de integración a esas ramas.
 
-```bash
-npm install
-npm run prepare
-```
+## Despliegue
 
-Esto activa `.husky/pre-commit`, que bloquea el commit si fallan las pruebas o si Checkstyle reporta advertencias.
+El repositorio incluye `Dockerfile`, `render.yaml` y `.github/workflows/cd.yml` para Render. En Render se configura PostgreSQL y las variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` y `JWT_SECRET`. En GitHub se configura el secreto `RENDER_DEPLOY_HOOK` y la variable `PRODUCTION_URL`. El workflow despliega ante cambios en `main` y espera una respuesta HTTP 200 de `/api/v1/estado`.
 
-## Documentación adicional
+La configuración de despliegue queda preparada, pero el despliegue real requiere esas credenciales y una URL de producción del equipo.
 
-- [`BACKLOG.md`](./BACKLOG.md): Product Backlog con las 15 Historias de Usuario (BDD + MoSCoW + Story Points).
-- [`docs/dod.md`](./docs/dod.md): Definition of Done del equipo.
+## GitFlow y documentación
+
+Las historias se trabajan en ramas `feature/HU-XX`, se integran en `develop` y pasan por una rama `release/` antes de llegar a `main`. Los commits siguen Conventional Commits y SemVer. La entrega del curso, las decisiones de arquitectura, UML y métricas están en [`docs/`](./docs/).

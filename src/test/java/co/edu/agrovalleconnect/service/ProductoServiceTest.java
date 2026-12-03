@@ -3,6 +3,7 @@ package co.edu.agrovalleconnect.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -160,5 +161,24 @@ class ProductoServiceTest {
     when(repository.findByMunicipioNombreIgnoreCase(anyString())).thenReturn(List.of());
 
     assertThat(service.filtrar("Buga", null)).isEmpty();
+  }
+
+  @Test
+  @DisplayName("Calcula el precio promedio dentro de la ventana indicada")
+  void calculaPrecioPromedio() {
+    when(repository.promedioPrecio(eq("Dagua"), eq("Frutas"), any()))
+        .thenReturn(new BigDecimal("2450.75"));
+
+    var resultado = service.promedio("Dagua", "Frutas", 30);
+
+    assertThat(resultado.precioPromedio()).isEqualByComparingTo("2450.75");
+    assertThat(resultado.dias()).isEqualTo(30);
+  }
+
+  @Test
+  @DisplayName("Rechaza una ventana de promedio fuera de rango")
+  void rechazaVentanaDePrecioInvalida() {
+    assertThatThrownBy(() -> service.promedio("Dagua", "Frutas", 0))
+        .isInstanceOf(IllegalArgumentException.class);
   }
 }

@@ -31,6 +31,13 @@ Regla de dependencias: cada capa solo llama a la inmediatamente inferior. Ningú
 
 Las pruebas unitarias usan Mockito para aislar las reglas de negocio y las pruebas web usan MockMvc para validar el contrato HTTP.
 
+## Persistencia, seguridad y Observer
+
+- **Flyway:** `V1__schema_inicial.sql` crea municipios, categorías, productores y ofertas; `V2__pedidos.sql` crea compradores, pedidos y líneas; `V3__notificaciones_pedido.sql` crea el registro de notificaciones. `docs/diseno/schema.sql` es la copia de consulta para instalación nueva; las migraciones son la fuente aplicada por la aplicación.
+- **JWT:** `AutenticacionService` autentica productores y compradores con BCrypt. La escritura de cosechas requiere `productorId` del token; pedidos requieren `compradorId` del token.
+- **Observer:** `PedidoServiceImpl` publica `PedidoConfirmadoEvent` con `ApplicationEventPublisher` después de reservar stock. `NotificacionPedidoObserver` recibe el evento con `@TransactionalEventListener(AFTER_COMMIT)` y abre una transacción `REQUIRES_NEW` para registrar la notificación después de que la transacción del pedido se confirma.
+- **Pedidos:** `Pedido` y `DetallePedido` separan cabecera y líneas; el precio por unidad se congela al crear el pedido. La confirmación bloquea el pedido y las ofertas con `PESSIMISTIC_WRITE`, valida todo el stock antes de descontarlo y actualiza cantidades en una sola transacción. El perfil del comprador solo se consulta con un JWT que contiene su propio identificador.
+
 ## Diagrama de despliegue
 
 ```mermaid

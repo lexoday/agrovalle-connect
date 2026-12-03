@@ -1,0 +1,53 @@
+name: CD Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to Render and check production health
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate deployment configuration
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          test -n "$RENDER_DEPLOY_HOOK" || (echo "Missing RENDER_DEPLOY_HOOK secret" && exit 1)
+          test -n "$PRODUCTION_URL" || (echo "Missing PRODUCTION_URL repository variable" && exit 1)
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Validate build, Checkstyle, tests and JaCoCo before deployment
+        run: mvn -B clean verify
+
+      - name: Trigger production deployment
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK"
+
+      - name: Wait for HTTP 200 health response
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error "$PRODUCTION_URL/api/v1/estado"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Production did not become healthy within 5 minutes"
+          exit 1
