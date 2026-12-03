@@ -87,7 +87,7 @@ JaCoCo genera su informe en `target/site/jacoco/index.html`. Maven exige al meno
 
 Los hooks locales son opcionales. Para instalarlos, ejecuta `npm install`; `.husky/pre-commit` lanza `mvn -B clean verify` antes de cada commit.
 
-El despliegue continuo está preparado en `.github/workflows/cd.yml` y `render.yaml`, pero solo se considera demostrado después de configurar Render y GitHub y obtener HTTP 200 de `/api/v1/estado`. Requiere en Render una base PostgreSQL y las variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` y `JWT_SECRET`; en GitHub requiere el secreto `RENDER_DEPLOY_HOOK` y la variable `PRODUCTION_URL`. No se incluyen credenciales ni se afirma que exista un despliegue activo mientras no se compruebe.
+**Producción en Render:** La aplicación está desplegada en [AgroValle Connect](https://agrovalle-connect-ds9f.onrender.com/). La última verificación respondió `HTTP 200` en [`/api/v1/estado`](https://agrovalle-connect-ds9f.onrender.com/api/v1/estado), con la aplicación (`estado: UP`) y PostgreSQL (`database: UP`) disponibles. El [workflow CD exitoso](https://github.com/lexoday/agrovalle-connect/actions/runs/47096788297) desplegó el commit `78e0678`. El workflow `.github/workflows/cd.yml` despliega los cambios de `main` y comprueba `/api/v1/estado`. Render usa PostgreSQL y las variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` y `JWT_SECRET`; GitHub Actions requiere el secreto `RENDER_DEPLOY_HOOK` y la variable `PRODUCTION_URL`. Los valores se administran en Render y GitHub y no deben publicarse en el repositorio.
 
 ## GitFlow y commits
 
