@@ -2,6 +2,9 @@ package co.edu.agrovalleconnect.controller;
 
 import co.edu.agrovalleconnect.dto.ProductorRegistroDTO;
 import co.edu.agrovalleconnect.dto.ProductorRespuestaDTO;
+import co.edu.agrovalleconnect.dto.LoginDTO;
+import co.edu.agrovalleconnect.dto.TokenDTO;
+import co.edu.agrovalleconnect.service.AutenticacionService;
 import co.edu.agrovalleconnect.service.ProductorService;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -17,9 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
   private final ProductorService service;
+  private final AutenticacionService autenticacionService;
 
-  public AuthController(final ProductorService service) {
+  public AuthController(
+      final ProductorService service, final AutenticacionService autenticacionService) {
     this.service = service;
+    this.autenticacionService = autenticacionService;
   }
 
   /** POST /api/v1/auth/register devuelve 201 Created. */
@@ -29,5 +35,13 @@ public class AuthController {
     ProductorRespuestaDTO respuesta = service.registrar(dto);
     URI location = URI.create("/api/v1/productores/" + respuesta.id());
     return ResponseEntity.created(location).body(respuesta);
+  }
+
+  /** POST /api/v1/auth/login valida credenciales y emite un JWT. */
+  @PostMapping("/login")
+  public ResponseEntity<TokenDTO> iniciarSesion(
+      @jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody
+          final LoginDTO dto) {
+    return ResponseEntity.ok(autenticacionService.iniciarSesion(dto));
   }
 }

@@ -1,0 +1,9 @@
+.git
+.github
+.husky
+.idea
+.vscode
+node_modules
+target
+docs
+*.log

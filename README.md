@@ -1,100 +1,130 @@
 # AgroValle Connect
 
-![build](https://img.shields.io/badge/build-passing-brightgreen)
-![java](https://img.shields.io/badge/Java-17-orange)
-![spring](https://img.shields.io/badge/Spring%20Boot-3.3-brightgreen)
-![license](https://img.shields.io/badge/status-Sprint%200-blue)
+![CI Pipeline](https://github.com/lexoday/agrovalle-connect/actions/workflows/ci.yml/badge.svg?branch=develop)
+![Java 17](https://img.shields.io/badge/Java-17-orange)
+![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.3-brightgreen)
 
-## Visión del Producto
+Plataforma web empresarial que conecta pequeños y medianos productores agrícolas del Valle del Cauca con comerciantes urbanos de Cali y sus alrededores. Permite publicar cosechas, consultar precios, tramitar pedidos y reservar inventario.
 
-> Para **productores del Valle del Cauca**,
-> Que **necesitan vender directo sin intermediarios**,
-> AgroValle Connect es **una plataforma web en Java**,
-> Que **conecta oferta y demanda agrícola a precio justo**,
-> A diferencia de **los intermediarios tradicionales de la cadena de comercialización**,
-> Nuestro producto **garantiza trazabilidad y contratos de API transparentes**.
+## Visión y problemática
 
-## Problemática
+> Para productores del Valle del Cauca que necesitan vender directamente, AgroValle Connect conecta la oferta agrícola regional con la demanda comercial urbana y mejora la visibilidad de inventarios, precios y pedidos.
 
-El Valle del Cauca es una zona de alta producción agrícola, pero la cadena de comercialización actual tiene tres fallas principales: intermediación excesiva que reduce el margen del agricultor, falta de visibilidad de la oferta en tiempo real, y ausencia de trazabilidad logística en los despachos. AgroValle Connect resuelve esto conectando directamente a agricultores de municipios como Dagua, Palmira, Buga, Tuluá, Caicedonia y Jamundí con comerciantes y restaurantes de Cali y alrededores.
+La intermediación extensa reduce el margen del agricultor; la oferta de cosechas no siempre es visible en tiempo real y los despachos carecen de coordinación y trazabilidad. La plataforma busca facilitar la conexión comercial entre municipios como Dagua, Palmira, Buga, Tuluá, Caicedonia y Jamundí y compradores de Cali.
 
-## Integrantes del Equipo
+## Funcionalidades
 
-| Nombre                           | Rol           |
-| -------------------------------- | ------------- |
-| Esteban Díaz Salcedo             | Desarrollador |
+- Registro e inicio de sesión de productores y compradores con autenticación JWT.
+- Publicación de cosechas protegida por JWT y consulta pública del catálogo.
+- Filtros por municipio y categoría, más consulta de precio promedio.
+- Creación y confirmación de pedidos con validación y reserva transaccional de inventario.
+- Notificación desacoplada al confirmar pedidos mediante eventos de Spring.
+- Cálculo de fletes por estrategias de municipio.
+- Cliente web incluido en `src/main/resources/static/index.html`.
+- Estado de aplicación y base de datos: `GET /api/v1/estado`.
+
+## Equipo
+
+| Integrante | Rol |
+|---|---|
+| Esteban Díaz Salcedo | Desarrollador |
 | Jhor Sebastián Maturana González | Desarrollador |
-| César Andrés Mosquera Mina       | Desarrollador |
-| Mateo Castro Pedroza             | Desarrollador |
+| César Andrés Mosquera Mina | Desarrollador |
+| Mateo Castro Pedroza | Desarrollador |
 
-## Stack Tecnológico
+## Tecnologías y arquitectura
 
-- **Backend:** Java 17 + Spring Boot 3.3
-- **Base de datos:** PostgreSQL
-- **Build:** Maven
-- **Calidad:** Checkstyle (Google Java Style) + Husky
-- **Pruebas:** JUnit 5 + JaCoCo (cobertura mínima 60%)
+- Java 17, Spring Boot 3.3 y Maven.
+- PostgreSQL, Spring Data JPA y migraciones Flyway.
+- API REST organizada en cuatro capas: controladores/DTO, servicios, repositorios y persistencia.
+- JWT y BCrypt para autenticación y protección de operaciones.
+- Strategy para tarifas de flete y Observer con eventos de Spring para notificaciones.
+- JUnit 5, Mockito, MockMvc, JaCoCo, Checkstyle y GitHub Actions.
 
-## Estrategia de Control de Versiones: GitFlow
+## Requisitos locales
 
-Elegimos **GitFlow** en lugar de Trunk-Based Development porque el curso exige lanzamientos versionados (v1.0.0, v1.1.0, etc.) y un control claro entre lo que está en desarrollo y lo que está en producción. Cada Historia de Usuario se implementa en su propia rama `feature/HU-XX`, se integra a `develop`, y al cerrar un incremento se estabiliza en una rama `release/` antes de fusionarse a `main`. Esto minimiza el riesgo de romper la rama principal y facilita revisar cada funcionalidad de forma aislada mediante Pull Requests.
+- JDK 17.
+- Maven 3.9 o superior.
+- PostgreSQL instalado y ejecutándose.
 
-```mermaid
-gitGraph
-    commit id: "Initial"
-    branch develop
-    checkout develop
-    commit id: "Setup-Project"
-    branch feature/HU-01
-    checkout feature/HU-01
-    commit id: "feat: logic-hu-01"
-    checkout develop
-    merge feature/HU-01
-    branch release/v1.0.0
-    checkout release/v1.0.0
-    commit id: "fix: minor-bug"
-    checkout main
-    merge release/v1.0.0 tag: "v1.0.0"
-    checkout develop
-    merge release/v1.0.0
+Crea una base de datos vacía llamada `agrovalle`, copia el archivo de ejemplo y coloca credenciales locales en `.env`:
+
+```powershell
+psql -U postgres -h localhost -p 5432 -c "CREATE DATABASE agrovalle;"
+Copy-Item .env.example .env
+# Edita .env y reemplaza DB_PASSWORD y JWT_SECRET.
+mvn spring-boot:run
 ```
 
-## Convención de Commits
+También puedes ejecutar `mvn clean verify` para compilar, correr las pruebas, Checkstyle y el umbral JaCoCo. Flyway aplica las migraciones de `src/main/resources/db/migration`; Hibernate valida el esquema. `.env` está excluido de Git y no debe publicarse.
 
-Usamos [Conventional Commits](https://www.conventionalcommits.org/) ligado a Versionamiento Semántico (SemVer):
+Docker Compose es opcional. Si Docker está instalado, `docker compose up --build` levanta la aplicación y PostgreSQL.
 
-- `feat:` nueva funcionalidad (incrementa MINOR)
-- `fix:` corrección de errores (incrementa PATCH)
-- `docs:`, `style:`, `refactor:`, `test:`, `chore:` no afectan la versión pública
-- `BREAKING CHANGE:` cambio incompatible (incrementa MAJOR)
+## API principal
 
-Ejemplo: `feat(api): implementar endpoint de registro de agricultores`
+| Método | Ruta | Acceso |
+|---|---|---|
+| `POST` | `/api/v1/auth/register` | Público |
+| `POST` | `/api/v1/auth/login` | Público |
+| `POST` | `/api/v1/compradores` | Público |
+| `GET` | `/api/v1/productos?municipio=Dagua&categoria=Frutas` | Público |
+| `POST` | `/api/v1/productos` | Bearer JWT |
+| `GET` | `/api/v1/precios/promedio?municipio=Dagua&categoria=Frutas&dias=30` | Público |
+| `POST` | `/api/v1/pedidos` | Bearer JWT |
+| `POST` | `/api/v1/pedidos/{id}/confirmar` | Bearer JWT |
+| `GET` | `/api/v1/estado` | Público |
 
-## Cómo correr el proyecto
+La respuesta de inicio de sesión entrega un token de tipo Bearer. En Postman o en otro cliente HTTP envía `Authorization: Bearer <accessToken>` a las rutas protegidas. Para la demostración: registrar un productor, iniciar sesión, publicar una cosecha, consultarla y revisar su precio promedio; después registrar un comprador, iniciar sesión y crear/confirmar un pedido.
 
-La estructura PostgreSQL de instalación nueva está en [`docs/diseno/schema.sql`](./docs/diseno/schema.sql). Para una base existente que todavía use el esquema anterior, primero haz una copia de seguridad y revisa [`docs/diseno/schema-migration-v2.sql`](./docs/diseno/schema-migration-v2.sql); no ejecutes el script de instalación nueva sobre tablas existentes.
+## Calidad e integración continua
 
-```bash
-# Compilar y correr pruebas
-mvn clean install
-
-# Levantar la aplicación
-mvn spring-boot:run
-
-# Verificar estilo de código
+```powershell
+mvn clean verify
 mvn checkstyle:check
 ```
 
-## Configuración de Husky (hooks de calidad)
+JaCoCo genera su informe en `target/site/jacoco/index.html`. Maven exige al menos 60% de cobertura de instrucciones y ramas. El workflow `CI Pipeline` ejecuta compilación, Checkstyle, pruebas y cobertura en GitHub Actions; el badge de arriba sigue `develop`.
 
-```bash
-npm install
-npm run prepare
+Los hooks locales son opcionales. Para instalarlos, ejecuta `npm install`; `.husky/pre-commit` lanza `mvn -B clean verify` antes de cada commit.
+
+El despliegue continuo está preparado en `.github/workflows/cd.yml` y `render.yaml`, pero solo se considera demostrado después de configurar Render y GitHub y obtener HTTP 200 de `/api/v1/estado`. Requiere en Render una base PostgreSQL y las variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` y `JWT_SECRET`; en GitHub requiere el secreto `RENDER_DEPLOY_HOOK` y la variable `PRODUCTION_URL`. No se incluyen credenciales ni se afirma que exista un despliegue activo mientras no se compruebe.
+
+## GitFlow y commits
+
+El equipo eligió GitFlow para mantener una separación clara entre desarrollo y producción:
+
+- Cada Historia de Usuario se trabaja en su propia rama `feature/HU-XX`.
+- Las ramas feature se integran a `develop` mediante Pull Request y revisión.
+- Cada incremento se estabiliza en `release/vX.Y.Z` antes de integrarse a `main`.
+- `main` contiene versiones publicadas; no se programa directamente sobre `main` ni `develop`.
+
+Los mensajes usan Conventional Commits con SemVer: `feat:` para funcionalidad nueva, `fix:` para correcciones, `docs:`, `style:`, `refactor:`, `test:` y `chore:` para cambios que no alteran la versión pública, y `BREAKING CHANGE` para cambios incompatibles.
+
+```mermaid
+gitGraph
+    commit id: "initial"
+    branch develop
+    checkout develop
+    commit id: "integracion"
+    branch feature/HU-XX
+    checkout feature/HU-XX
+    commit id: "feat(api): historia"
+    checkout develop
+    merge feature/HU-XX
+    branch release/vX.Y.Z
+    checkout release/vX.Y.Z
+    commit id: "fix: estabilizacion"
+    checkout main
+    merge release/vX.Y.Z tag: "vX.Y.Z"
+    checkout develop
+    merge release/vX.Y.Z
 ```
 
-Esto activa `.husky/pre-commit`, que bloquea el commit si fallan las pruebas o si Checkstyle reporta advertencias.
+## Documentación
 
-## Documentación adicional
-
-- [`BACKLOG.md`](./BACKLOG.md): Product Backlog con las 15 Historias de Usuario (BDD + MoSCoW + Story Points).
-- [`docs/dod.md`](./docs/dod.md): Definition of Done del equipo.
+- [`BACKLOG.md`](./BACKLOG.md): historias de usuario y backlog.
+- [`docs/dod.md`](./docs/dod.md): Definition of Done.
+- [`docs/requirements/`](./docs/requirements/): requisitos y backlog BDD.
+- [`docs/diseno/`](./docs/diseno/): DER, esquema, arquitectura y diagramas UML.
+- [`docs/architecture-decisions/`](./docs/architecture-decisions/): decisiones de arquitectura.
+- [`docs/metrics/sprint-metrics-corte3.md`](./docs/metrics/sprint-metrics-corte3.md): métricas y evidencia disponible; los valores de GitHub Projects deben corresponder a exportes reales del tablero.

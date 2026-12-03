@@ -7,6 +7,9 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,7 +30,14 @@ public class ProductoController {
 
   /** POST /api/v1/productos devuelve 201 Created con encabezado Location. */
   @PostMapping
-  public ResponseEntity<ProductoDTO> publicar(@Valid @RequestBody final ProductoRegistroDTO dto) {
+  public ResponseEntity<ProductoDTO> publicar(
+      @Valid @RequestBody final ProductoRegistroDTO dto,
+      @AuthenticationPrincipal final Jwt jwt) {
+    Object claim = jwt.getClaim("productorId");
+    if (!(claim instanceof Number productorId)
+        || !dto.productorId().equals(productorId.longValue())) {
+      return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+    }
     ProductoDTO creado = service.publicar(dto);
     URI location = URI.create("/api/v1/productos/" + creado.id());
     return ResponseEntity.created(location).body(creado);

@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: agrovalle-connect
+    runtime: docker
+    branch: feature/deploy-render
+    region: ohio
+    plan: free
+    autoDeployTrigger: off
+    healthCheckPath: /api/v1/estado
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_URL
+        fromDatabase:
+          name: agrovalle-connect-db
+          property: connectionString
+      - key: DB_USERNAME
+        fromDatabase:
+          name: agrovalle-connect-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: agrovalle-connect-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+databases:
+  - name: agrovalle-connect-db
+    postgresMajorVersion: "16"
+    region: ohio
+    plan: free
+    ipAllowList: []

@@ -152,7 +152,7 @@ Estimación: Story Points (escala de Fibonacci) mediante Planning Poker.
 **Por qué entra en el Sprint 1:** Es un GET muy sencillo por ID. Completa el ciclo de lectura/escritura básico y refuerza cómo retornar un DTO en Spring Boot.
 
 **Detalles técnicos:**
-- Endpoint: `GET /api/v1/agricultores/{id}`
+- Endpoint: `GET /api/v1/productores/{id}`
 - Respuesta esperada: `200 OK` con DTO del perfil
 
 **Criterios de aceptación:**
