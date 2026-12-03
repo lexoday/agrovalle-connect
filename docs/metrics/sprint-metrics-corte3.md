@@ -108,3 +108,18 @@ Ventanas de ejemplo: Sprint 1, 15–28 de octubre de 2026; Sprint 2, 29 de octub
 El burndown ilustrativo usa los puntos restantes 68, 60, 55, 42 y 29. El CFD ilustrativo apila las cinco columnas de la tabla; cada fila suma 15 historias. El último punto corresponde al estado real observado, mientras los anteriores son ejemplos. Las subtareas se excluyen de esta tabla.
 
 Para ejemplificar Cycle Time, si las ocho historias terminadas hubieran entrado a In progress los días 20 oct, 22 oct, 2 nov, 18 nov, 20 nov, 22 nov, 25 nov y 27 nov, y todas hubieran entrado a Done el 3 dic, sus duraciones aproximadas serían 44, 42, 31, 15, 13, 11, 8 y 6 días. La mediana ilustrativa sería 14 días y el percentil 85 sería 42 días (rango más próximo). Estas fechas de inicio son supuestos: el Cycle Time real sigue sin poder calcularse desde el historial disponible.
+
+
+## Corrección de planificación (3 de diciembre)
+
+Al revisar el cuerpo de [HU-08](https://github.com/lexoday/agrovalle-connect/issues/18), se comprobó que la historia indica explícitamente su entrada en Sprint 2. La siguiente tabla reemplaza la clasificación por sprint de la primera tabla y el gráfico de alcance inicial. El estado Done sigue siendo el observado el 3 de diciembre; no corresponde al cierre histórico de cada sprint.
+
+| Sprint o grupo | Alcance (SP) | Done observado (SP) | Pendiente (SP) | Historias |
+| --- | ---: | ---: | ---: | --- |
+| Sprint 1 | 10 | 8 | 2 | HU-01, HU-04, HU-07 |
+| Sprint 2 | 8 | 5 | 3 | HU-02, HU-08 |
+| Incremento Corte III | 26 | 26 | 0 | HU-03, HU-06, HU-09, HU-10, HU-11 |
+| Sin sprint asignado | 24 | 0 | 24 | HU-05, HU-12, HU-13, HU-14, HU-15 |
+| Total | 68 | 39 | 29 | 15 historias |
+
+HU-08 continúa en Backlog con 3 SP. Las cinco historias sin sprint confirmado tienen el campo Sprint marcado como "Sin sprint asignado". En el escenario ilustrativo anterior, la expresión "seis historias pendientes sin sprint" debe leerse como cinco sin sprint y una (HU-08) planificada en Sprint 2.
