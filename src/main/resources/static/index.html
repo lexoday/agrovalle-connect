@@ -109,6 +109,7 @@
     .own-product { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px; }
     .order-list { display: grid; gap: 14px; margin-top: 16px; }
     .order-card { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    #orderReceiptDialog { width: min(590px, calc(100vw - 28px)); }
     .order-card-header, .order-item, .order-total { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
     .order-card-header { align-items: flex-start; margin-bottom: 14px; }
     .order-card-header strong { display: block; margin-bottom: 5px; }
@@ -118,7 +119,10 @@
     .order-status.pending { color: #805a11; background: #fff2d3; }
     .order-items { display: grid; gap: 10px; }
     .order-item { padding: 10px 0; border-top: 1px solid var(--line); }
-    .order-item span { display: grid; gap: 4px; }
+    .order-item-product { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .order-product-art { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg, var(--mint-strong), #f0f6dc); font-size: 27px; }
+    .order-item-details { display: grid; gap: 4px; min-width: 0; }
+    .order-item-side { display: flex; align-items: center; gap: 12px; }
     .order-total { margin-top: 8px; padding-top: 13px; border-top: 1px solid var(--line); font-size: 18px; }
     .orders-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
     .orders-toolbar h3 { margin: 0; }
@@ -169,7 +173,8 @@
       .produce-art { height: 170px; }
       .results-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
       .profile-aside, .profile-main { padding: 21px; }
-      .order-item { align-items: flex-start; }
+      .order-item, .order-item-side { align-items: flex-start; }
+      .order-item-side { flex-direction: column; gap: 8px; }
       .site-footer { padding: 18px 16px 24px; flex-direction: column; gap: 5px; }
       .about-panel { padding: 24px 20px; }
       .about-panel h1 { font-size: 34px; }
@@ -360,6 +365,14 @@
     </div>
   </dialog>
 
+  <dialog id="orderReceiptDialog" aria-labelledby="orderReceiptTitle">
+    <div class="dialog-body">
+      <div class="dialog-header"><div><h2 id="orderReceiptTitle">Pedido confirmado</h2><p>Resumen de tu compra</p></div><button class="icon-button" type="button" data-close-dialog aria-label="Cerrar">×</button></div>
+      <div id="orderReceiptContent" class="order-list"></div>
+      <div class="modal-actions"><button class="button secondary" type="button" id="receiptOrders">Mis pedidos</button><button class="button" type="button" data-close-dialog>Seguir en el catálogo</button></div>
+    </div>
+  </dialog>
+
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
@@ -485,7 +498,8 @@
             const date = order.fechaCreacion ? dateFormat.format(new Date(order.fechaCreacion)) : 'Fecha no disponible';
             const items = order.items.map((item) => {
               const subtotal = Number(item.cantidadKg) * Number(item.precioUnitario);
-              return `<div class="order-item"><span><strong>${escapeHtml(item.producto)}</strong><small>${escapeHtml(item.cantidadKg)} kg × $${formatMoney(item.precioUnitario)} / kg</small></span><strong>$${formatMoney(subtotal)}</strong></div>`;
+              const art = produceEmoji({ nombre: item.producto });
+              return `<div class="order-item"><div class="order-item-product"><span class="order-product-art" aria-hidden="true">${art}</span><span class="order-item-details"><strong>${escapeHtml(item.producto)}</strong><small>${escapeHtml(item.cantidadKg)} kg × $${formatMoney(item.precioUnitario)} / kg</small></span></div><div class="order-item-side"><strong>$${formatMoney(subtotal)}</strong><button class="button secondary small" type="button" data-reorder-product="${Number(item.productoId)}" data-reorder-quantity="${Number(item.cantidadKg)}">Pedir de nuevo</button></div></div>`;
             }).join('');
             const statusClass = isConfirmed ? 'confirmed' : 'pending';
             const statusLabel = isConfirmed ? 'Confirmado' : 'Pendiente';
@@ -514,6 +528,36 @@
         const ownerButton = product.productorId ? `<button class="button secondary small" type="button" data-producer="${Number(product.productorId)}">Ver productor</button>` : '';
         const orderButton = `<button class="button small" type="button" data-order="${Number(product.id)}">Pedir cosecha</button>`;
         return `<article class="product-card"><div class="produce-art" aria-hidden="true">${produceEmoji(product)}</div><div class="product-body"><span class="tag">${escapeHtml(product.categoria)} · ${escapeHtml(product.municipio)}</span><h3>${escapeHtml(product.nombre)}</h3><p class="product-owner">${escapeHtml(owner)}</p><p class="price">$${formatMoney(product.precio)} <small>/ kg</small></p><p class="stock">${escapeHtml(product.cantidadKg)} kg disponibles</p><div class="product-actions">${ownerButton}${orderButton}</div></div></article>`;
+      }
+
+      function openOrderDialog(product, preferredQuantity = 0) {
+        if (!product) return;
+        state.pendingProduct = product;
+        $('orderProductSummary').textContent = `${product.nombre} · $${formatMoney(product.precio)} / kg · ${product.cantidadKg} kg disponibles`;
+        $('orderQuantity').max = product.cantidadKg;
+        const suggested = Number(preferredQuantity);
+        const available = Number(product.cantidadKg);
+        const quantity = suggested > 0 && suggested <= available ? suggested : 0;
+        $('orderQuantity').value = quantity || '';
+        $('orderQuote').textContent = quantity
+          ? `Total estimado: $${formatMoney(quantity * Number(product.precio))}`
+          : suggested > available
+            ? 'El stock actual es menor que tu pedido anterior. Ajusta la cantidad disponible.'
+            : 'El total se calcula al crear el pedido.';
+        $('orderError').classList.add('hidden');
+        $('orderDialog').showModal();
+      }
+
+      function openOrderReceipt(order) {
+        const dateFormat = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+        const date = order.fechaCreacion ? dateFormat.format(new Date(order.fechaCreacion)) : 'Ahora';
+        const items = order.items.map((item) => {
+          const subtotal = Number(item.cantidadKg) * Number(item.precioUnitario);
+          const art = produceEmoji({ nombre: item.producto });
+          return `<div class="order-item"><div class="order-item-product"><span class="order-product-art" aria-hidden="true">${art}</span><span class="order-item-details"><strong>${escapeHtml(item.producto)}</strong><small>${escapeHtml(item.cantidadKg)} kg × $${formatMoney(item.precioUnitario)} / kg</small></span></div><strong>$${formatMoney(subtotal)}</strong></div>`;
+        }).join('');
+        $('orderReceiptContent').innerHTML = `<article class="order-card"><div class="order-card-header"><div><strong>Pedido #${Number(order.id)}</strong><small>${escapeHtml(date)}</small></div><span class="order-status confirmed">Confirmado</span></div><div class="order-items">${items}</div><div class="order-total"><span>Total</span><strong>$${formatMoney(order.total)}</strong></div></article>`;
+        $('orderReceiptDialog').showModal();
       }
 
       async function loadProducts() {
@@ -689,13 +733,22 @@
         if (!state.claims?.compradorId) { toast('Inicia sesión como comprador', 'Crea una cuenta de comprador para solicitar esta cosecha.', true); showLogin(); return; }
         const product = state.products.find((item) => Number(item.id) === Number(orderButton.dataset.order));
         if (!product) return;
-        state.pendingProduct = product;
-        $('orderProductSummary').textContent = `${product.nombre} · $${formatMoney(product.precio)} / kg · ${product.cantidadKg} kg disponibles`;
-        $('orderQuantity').max = product.cantidadKg;
-        $('orderQuantity').value = '';
-        $('orderQuote').textContent = 'El total se calcula al crear el pedido.';
-        $('orderError').classList.add('hidden');
-        $('orderDialog').showModal();
+        openOrderDialog(product);
+      });
+
+      $('buyerOrders').addEventListener('click', async (event) => {
+        const reorderButton = event.target.closest('[data-reorder-product]');
+        if (!reorderButton) return;
+        setView('catalog');
+        $('filterMunicipality').value = '';
+        $('filterCategory').value = '';
+        await loadProducts();
+        const product = state.products.find((item) => Number(item.id) === Number(reorderButton.dataset.reorderProduct));
+        if (!product || Number(product.cantidadKg) <= 0) {
+          toast('Cosecha no disponible', 'El producto ya no tiene inventario disponible.', true);
+          return;
+        }
+        openOrderDialog(product, Number(reorderButton.dataset.reorderQuantity));
       });
 
       $('orderQuantity').addEventListener('input', () => {
@@ -717,14 +770,17 @@
           $('orderDialog').close();
           await loadProducts();
           await loadBuyerOrders();
-          setView('profile');
-          toast('Pedido confirmado', `Pedido #${confirmed.id} guardado en Mis pedidos.`);
+          openOrderReceipt(confirmed);
         } catch (error) { $('orderError').textContent = error.message; $('orderError').classList.remove('hidden'); }
         finally { button.disabled = false; }
       });
 
       $('profileCatalogButton').addEventListener('click', () => setView('catalog'));
       $('refreshOrders').addEventListener('click', loadBuyerOrders);
+      $('receiptOrders').addEventListener('click', () => {
+        $('orderReceiptDialog').close();
+        setView('profile');
+      });
 
       async function boot() {
         updateAuthButton();
