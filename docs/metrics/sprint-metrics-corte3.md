@@ -1,35 +1,91 @@
-# Métricas ágiles y calidad — Corte 3
+# Métricas ágiles y calidad del tercer corte
 
-## Fuente y límites de los datos
+Corte de observación del tablero: **3 de diciembre de 2026, 00:35, hora de Colombia**. El seguimiento de puntos incluye las 15 historias de `BACKLOG.md`. Se excluyen las subtareas y la tarjeta de auditoría porque no tienen puntos de historia.
 
-La información local permite verificar que Sprint 1 planificó 10 SP (HU-01: 5, HU-07: 2, HU-04: 3). El review técnico fechado el 29-10-2026 reportó históricamente 27 pruebas, 95,93% de instrucciones y 100% de ramas. Esas cifras corresponden a una revisión anterior a la autenticación JWT, pedidos, promedio de precios y migraciones nuevas; **no representan el estado actual**.
+[Tablero Kanban](https://github.com/users/lexoday/projects/6/views/1) · [Flujo histórico en GitHub Insights](https://github.com/users/lexoday/projects/6/insights/2) · [Backlog](../../BACKLOG.md)
 
-No hay en el checkout exportes de GitHub Projects ni fechas de entrada/salida por tarjeta. Por eso no se inventan valores de puntos terminados, WIP diario, Lead Time o Cycle Time. Para cerrar estas gráficas, exportar Insights del tablero real y registrar aquí el CSV/PNG y su periodo.
+## Velocidad por sprint e incremento
 
-## Velocity por sprint
+La tabla agrupa las historias por su planificación o por el PR que integró el incremento. Los puntos en Done corresponden al estado observado el 3 de diciembre. El equipo actualizó el tablero ese día, así que estas cifras no representan una medición tomada al cierre histórico de cada sprint.
 
-| Sprint | SP comprometidos con evidencia local | SP terminados con evidencia local | Fuente |
-|---|---:|---:|---|
-| Sprint 1 | 10 | Pendiente de validar en GitHub Projects | `docs/sprint-1-planning.md`; no se encontró review con DoD por HU |
-| Sprint 2 | Pendiente de extraer | Pendiente de extraer | `docs/sprint-2-review.md` enumera alcance técnico, no puntos completados |
-| Sprint 3 / Corte 3 | Pendiente de extraer | Pendiente de extraer | Requiere tablero Insights del equipo |
+| Sprint o incremento | Alcance estimado | Puntos en Done | Historias en Done | Evidencia |
+| --- | ---: | ---: | --- | --- |
+| Sprint 1 | 10 | 8 | HU-01, HU-04 | [Plan de Sprint 1](../sprint-1-planning.md) y [PR #53](https://github.com/lexoday/agrovalle-connect/pull/53) integrado a main. HU-07 (2 SP) sigue en revisión por la diferencia entre la ruta del backlog y la ruta implementada. |
+| Sprint 2 | 5 | 5 | HU-02 | [Plan de Sprint 2](../sprint-2-planning.md), estimación del backlog y [PR #53](https://github.com/lexoday/agrovalle-connect/pull/53). El plan identifica la historia y el backlog aporta los puntos. |
+| Incremento del Corte III | 26 | 26 | HU-03, HU-06, HU-09, HU-10, HU-11 | [PR #55](https://github.com/lexoday/agrovalle-connect/pull/55), aprobado e integrado a develop. Los 26 SP corresponden al alcance del PR. |
+| Historias sin sprint documentado | 27 | 0 | — | HU-05, HU-08, HU-12, HU-13, HU-14 y HU-15 siguen en Backlog. |
+| **Total** | **68** | **39** | **8 historias** | 2 SP en revisión y 27 SP en Backlog. |
 
-## Burndown y CFD
+El gráfico compara el alcance estimado (barras) con los puntos observados en Done (línea).
 
-Las series diarias de trabajo restante y de tarjetas por estado no están en los archivos locales. Insertar exportes del tablero debajo y conservar las columnas Backlog, To Do, In Progress (WIP ≤ 3), Code Review (WIP ≤ 2) y Done. Sin snapshots históricos no se puede reconstruir un CFD real.
+```mermaid
+xychart-beta
+    title "Puntos estimados y puntos en Done"
+    x-axis ["Sprint 1", "Sprint 2", "Corte III"]
+    y-axis "Puntos de historia" 0 --> 30
+    bar [10, 5, 26]
+    line [8, 5, 26]
+```
+
+## Burndown de la actualización del tablero
+
+La serie calcula puntos restantes sobre las 15 historias: 68 SP menos los puntos que pasan a Done. Cubre los movimientos registrados el 3 de diciembre. El descenso corresponde a una actualización de estados con evidencia técnica previa. No se conserva una serie diaria de puntos restantes para cada sprint.
+
+```mermaid
+xychart-beta
+    title "Puntos restantes durante la actualización del Kanban"
+    x-axis ["Antes", "00:34:00", "00:34:01", "00:34:02", "00:34:03", "00:34:04"]
+    y-axis "Puntos restantes" 0 --> 70
+    line [68, 60, 55, 47, 34, 29]
+```
+
+## Diagrama de flujo acumulado (CFD)
+
+El historial de cada issue permite reconstruir los movimientos de las 15 historias durante la actualización. Los conteos corresponden al final de cada segundo indicado, en hora de Colombia. En el tablero, los límites WIP son 3 para In progress y 2 para In review. La gráfica [Flujo histórico en Insights](https://github.com/users/lexoday/projects/6/insights/2) ofrece un periodo más amplio con las series de tarjetas abiertas y completadas.
+
+| Momento | Backlog | To do | In progress | In review | Done |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Antes de la actualización | 11 | 2 | 0 | 2 | 0 |
+| 00:34:00 | 11 | 2 | 0 | 0 | 2 |
+| 00:34:01 | 11 | 1 | 0 | 0 | 3 |
+| 00:34:02 | 10 | 1 | 0 | 0 | 4 |
+| 00:34:03 | 7 | 1 | 0 | 0 | 7 |
+| 00:34:04 | 6 | 0 | 0 | 1 | 8 |
+
+Las líneas muestran, en orden, Done, Done + In review, las cuatro columnas que excluyen Backlog y el total de historias. Como ninguna historia de la muestra estuvo en In progress durante el intervalo, su serie acumulada coincide con la de In review.
+
+```mermaid
+xychart-beta
+    title "Flujo acumulado de las 15 historias durante la actualización"
+    x-axis ["Antes", "00:34:00", "00:34:01", "00:34:02", "00:34:03", "00:34:04"]
+    y-axis "Historias acumuladas" 0 --> 15
+    line [0, 2, 3, 4, 7, 8]
+    line [2, 2, 3, 4, 7, 9]
+    line [4, 4, 4, 5, 8, 9]
+    line [15, 15, 15, 15, 15, 15]
+```
 
 ## Lead Time y Cycle Time
 
-- **Lead Time:** fecha de Done menos fecha de creación de cada issue.
-- **Cycle Time:** fecha de Done menos fecha de inicio de trabajo (entrada a In Progress).
-- **Mediana y percentil 85:** pendiente de calcular sobre fechas exportadas del tablero. Excluir tarjetas canceladas y documentar el periodo observado.
+**Lead Time del tablero** es el tiempo entre la creación del issue y su entrada a Done. Las fechas de la tabla están en UTC para que se puedan contrastar con el historial de GitHub. La mediana es **69,63 días** y el percentil 85, calculado por rango más próximo, es **70,27 días** (8 historias). La actualización conjunta de estados del 3 de diciembre influye en estos resultados.
 
-## Cobertura JaCoCo
+| Historia | Creación (UTC) | Entrada a Done (UTC) | Días |
+| --- | --- | --- | ---: |
+| [HU-01](https://github.com/lexoday/agrovalle-connect/issues/10) | 2026-09-23 22:06:46 | 2026-12-03 05:34:00 | 70,31 |
+| [HU-02](https://github.com/lexoday/agrovalle-connect/issues/14) | 2026-09-24 14:28:53 | 2026-12-03 05:34:01 | 69,63 |
+| [HU-03](https://github.com/lexoday/agrovalle-connect/issues/15) | 2026-09-24 14:29:45 | 2026-12-03 05:34:02 | 69,63 |
+| [HU-04](https://github.com/lexoday/agrovalle-connect/issues/13) | 2026-09-23 23:02:27 | 2026-12-03 05:34:00 | 70,27 |
+| [HU-06](https://github.com/lexoday/agrovalle-connect/issues/17) | 2026-09-24 14:30:37 | 2026-12-03 05:34:03 | 69,63 |
+| [HU-09](https://github.com/lexoday/agrovalle-connect/issues/19) | 2026-09-24 14:31:26 | 2026-12-03 05:34:03 | 69,63 |
+| [HU-10](https://github.com/lexoday/agrovalle-connect/issues/20) | 2026-09-24 14:31:44 | 2026-12-03 05:34:03 | 69,63 |
+| [HU-11](https://github.com/lexoday/agrovalle-connect/issues/21) | 2026-09-24 14:31:58 | 2026-12-03 05:34:04 | 69,63 |
 
-Ejecución local del 2026-12-02 con `mvn clean verify`: **89,26% de instrucciones** y **83,33% de ramas**, sobre 61 pruebas (0 fallidas). Checkstyle reportó 0 violaciones. El umbral Maven exige al menos 60% en ambos contadores. El HTML detallado queda en `target/site/jacoco/index.html` y no se versiona porque `target/` es salida generada.
+**Cycle Time** se mide desde la entrada de la historia a In progress hasta Done. Ninguna de las ocho historias cerradas registra ese evento en su historial. Por eso no hay mediana ni percentil 85 para Cycle Time. Para medirlo en los siguientes sprints, actualicen la columna cuando comience el trabajo.
 
-## Evidencia por completar por el equipo
+Como indicador separado, el tiempo desde apertura hasta integración de los PR fue **13 min 20 s** para [#52](https://github.com/lexoday/agrovalle-connect/pull/52), **6 min 45 s** para [#53](https://github.com/lexoday/agrovalle-connect/pull/53) y **14 min 47 s** para [#55](https://github.com/lexoday/agrovalle-connect/pull/55). Esos tiempos miden la fase del PR.
 
-1. Adjuntar Velocity/Burnup y CFD exportados desde GitHub Projects.
-2. Incluir las fechas de issues para calcular Lead y Cycle Time.
-3. Adjuntar una captura del reporte JaCoCo y los resultados de CI una vez publicados en GitHub Actions.
+## Evidencias de calidad
+
+La ejecución local documentada el 2 de diciembre con `mvn clean verify` registró 61 pruebas, 0 fallos, 89,26 % de cobertura de instrucciones, 83,33 % de ramas y 0 violaciones de Checkstyle. El umbral Maven es 60 % para ambos contadores. El reporte HTML se genera en `target/site/jacoco/index.html`.
+
+[CI del PR #53](https://github.com/lexoday/agrovalle-connect/actions/runs/41956947361) · [CI del PR #55](https://github.com/lexoday/agrovalle-connect/actions/runs/47039590673) · [CI del PR #56](https://github.com/lexoday/agrovalle-connect/actions/runs/47042631664)
