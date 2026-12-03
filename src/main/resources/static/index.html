@@ -107,6 +107,21 @@
     .profile-main .activity-copy { margin: 0 0 18px; color: var(--muted); }
     .own-products { display: grid; gap: 9px; margin: 12px 0 18px; }
     .own-product { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px; }
+    .order-list { display: grid; gap: 14px; margin-top: 16px; }
+    .order-card { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .order-card-header, .order-item, .order-total { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .order-card-header { align-items: flex-start; margin-bottom: 14px; }
+    .order-card-header strong { display: block; margin-bottom: 5px; }
+    .order-card-header small, .order-item small { color: var(--muted); }
+    .order-status { display: inline-flex; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .order-status.confirmed { color: #176344; background: #e3f4e9; }
+    .order-status.pending { color: #805a11; background: #fff2d3; }
+    .order-items { display: grid; gap: 10px; }
+    .order-item { padding: 10px 0; border-top: 1px solid var(--line); }
+    .order-item span { display: grid; gap: 4px; }
+    .order-total { margin-top: 8px; padding-top: 13px; border-top: 1px solid var(--line); font-size: 18px; }
+    .orders-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .orders-toolbar h3 { margin: 0; }
     .empty-state { padding: 38px 20px; color: var(--muted); text-align: center; }
     .about-panel { max-width: 900px; margin: 10px auto 0; padding: 34px; }
     .about-panel h1 { margin: 0 0 12px; font-size: 42px; }
@@ -154,6 +169,7 @@
       .produce-art { height: 170px; }
       .results-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
       .profile-aside, .profile-main { padding: 21px; }
+      .order-item { align-items: flex-start; }
       .site-footer { padding: 18px 16px 24px; flex-direction: column; gap: 5px; }
       .about-panel { padding: 24px 20px; }
       .about-panel h1 { font-size: 34px; }
@@ -267,6 +283,9 @@
             <div class="own-products" id="ownProducts"></div>
           </div>
           <div id="buyerActivity" class="hidden">
+            <div class="orders-toolbar"><h3>Mis pedidos</h3><button class="button secondary small" type="button" id="refreshOrders">Actualizar</button></div>
+            <div class="order-list" id="buyerOrders" aria-live="polite"><p class="tool-result">Cargando tus pedidos...</p></div>
+            <div class="divider"></div>
             <h3>Compra cosechas locales</h3>
             <p class="activity-copy">Explora productos y confirma tus pedidos desde el catálogo.</p>
             <button class="button" type="button" data-view="catalog">Ver catálogo</button>
@@ -434,6 +453,7 @@
         $('profileInfo').innerHTML = details.map(([label, value]) => `<div class="info-tile"><small>${escapeHtml(label)}</small>${escapeHtml(value)}</div>`).join('');
         $('producerActivity').classList.toggle('hidden', !isProducer);
         $('buyerActivity').classList.toggle('hidden', isProducer);
+        if (!isProducer) await loadBuyerOrders();
         if (isProducer) await loadProducerProducts();
         updateAuthButton();
       }
@@ -447,6 +467,33 @@
             ? mine.map((product) => `<div class="own-product"><span>${escapeHtml(product.nombre)}</span><span>${escapeHtml(product.cantidadKg)} kg · $${formatMoney(product.precio)}/kg</span></div>`).join('')
             : '<p class="tool-result">Aún no has publicado cosechas.</p>';
         } catch { $('ownProducts').innerHTML = '<p class="tool-result">No se pudo cargar tu actividad.</p>'; }
+      }
+
+      async function loadBuyerOrders() {
+        const list = $('buyerOrders');
+        if (!list || !state.claims?.compradorId) return;
+        list.innerHTML = '<p class="tool-result">Cargando tus pedidos...</p>';
+        try {
+          const orders = await api('/api/v1/pedidos/mis-pedidos');
+          if (!orders.length) {
+            list.innerHTML = '<div class="panel empty-state">Aún no tienes pedidos. Explora el catálogo para solicitar una cosecha.</div>';
+            return;
+          }
+          const dateFormat = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+          list.innerHTML = orders.map((order) => {
+            const isConfirmed = order.estado === 'CONFIRMADO';
+            const date = order.fechaCreacion ? dateFormat.format(new Date(order.fechaCreacion)) : 'Fecha no disponible';
+            const items = order.items.map((item) => {
+              const subtotal = Number(item.cantidadKg) * Number(item.precioUnitario);
+              return `<div class="order-item"><span><strong>${escapeHtml(item.producto)}</strong><small>${escapeHtml(item.cantidadKg)} kg × $${formatMoney(item.precioUnitario)} / kg</small></span><strong>$${formatMoney(subtotal)}</strong></div>`;
+            }).join('');
+            const statusClass = isConfirmed ? 'confirmed' : 'pending';
+            const statusLabel = isConfirmed ? 'Confirmado' : 'Pendiente';
+            return `<article class="order-card"><div class="order-card-header"><div><strong>Pedido #${Number(order.id)}</strong><small>${escapeHtml(date)}</small></div><span class="order-status ${statusClass}">${statusLabel}</span></div><div class="order-items">${items}</div><div class="order-total"><span>Total</span><strong>$${formatMoney(order.total)}</strong></div></article>`;
+          }).join('');
+        } catch (error) {
+          list.innerHTML = `<div class="panel empty-state">No pudimos cargar tus pedidos. ${escapeHtml(error.message)}</div>`;
+        }
       }
 
       function produceEmoji(product) {
@@ -669,12 +716,15 @@
           const confirmed = await api(`/api/v1/pedidos/${created.id}/confirmar`, { method: 'POST' });
           $('orderDialog').close();
           await loadProducts();
-          toast('Pedido confirmado', `Pedido #${confirmed.id}: inventario reservado y evento de despacho emitido.`);
+          await loadBuyerOrders();
+          setView('profile');
+          toast('Pedido confirmado', `Pedido #${confirmed.id} guardado en Mis pedidos.`);
         } catch (error) { $('orderError').textContent = error.message; $('orderError').classList.remove('hidden'); }
         finally { button.disabled = false; }
       });
 
       $('profileCatalogButton').addEventListener('click', () => setView('catalog'));
+      $('refreshOrders').addEventListener('click', loadBuyerOrders);
 
       async function boot() {
         updateAuthButton();

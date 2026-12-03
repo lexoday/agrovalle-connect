@@ -2,14 +2,31 @@ package co.edu.agrovalleconnect.dto;
 
 import co.edu.agrovalleconnect.model.Pedido;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /** Vista pública de un pedido y el total calculado en servidor. */
 public record PedidoRespuestaDTO(
-    Long id, String estado, String compradorCorreo, BigDecimal total, List<Item> items) {
+    Long id,
+    String estado,
+    String compradorCorreo,
+    LocalDateTime fechaCreacion,
+    BigDecimal total,
+    List<Item> items) {
+
+  /** Conserva compatibilidad con los consumidores que aún no envían la fecha. */
+  public PedidoRespuestaDTO(
+      final Long id,
+      final String estado,
+      final String compradorCorreo,
+      final BigDecimal total,
+      final List<Item> items) {
+    this(id, estado, compradorCorreo, null, total, items);
+  }
 
   /** Línea resumida del pedido. */
-  public record Item(Long productoId, String producto, BigDecimal cantidadKg, BigDecimal precioUnitario) {}
+  public record Item(
+      Long productoId, String producto, BigDecimal cantidadKg, BigDecimal precioUnitario) {}
 
   /** Convierte la entidad y calcula el total a partir del precio capturado. */
   public static PedidoRespuestaDTO desde(final Pedido pedido) {
@@ -30,6 +47,7 @@ public record PedidoRespuestaDTO(
         pedido.getId(),
         pedido.getEstado().name(),
         pedido.getComprador().getCorreo(),
+        pedido.getFechaCreacion(),
         total,
         items);
   }
