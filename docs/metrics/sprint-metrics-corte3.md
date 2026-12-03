@@ -89,3 +89,22 @@ Como indicador separado, el tiempo desde apertura hasta integración de los PR f
 La ejecución local documentada el 2 de diciembre con `mvn clean verify` registró 61 pruebas, 0 fallos, 89,26 % de cobertura de instrucciones, 83,33 % de ramas y 0 violaciones de Checkstyle. El umbral Maven es 60 % para ambos contadores. El reporte HTML se genera en `target/site/jacoco/index.html`.
 
 [CI del PR #53](https://github.com/lexoday/agrovalle-connect/actions/runs/41956947361) · [CI del PR #55](https://github.com/lexoday/agrovalle-connect/actions/runs/47039590673) · [CI del PR #56](https://github.com/lexoday/agrovalle-connect/actions/runs/47042631664)
+
+
+## Escenario ilustrativo con fechas supuestas (no es evidencia histórica)
+
+Esta sección es una simulación solicitada para explicar las métricas. Las fechas y los estados anteriores al 3 de diciembre se han supuesto; el historial del tablero no los confirma. No presentar estos valores como medidas reales del equipo. Conservar la sección anterior como fuente de las observaciones verificadas.
+
+Ventanas de ejemplo: Sprint 1, 15–28 de octubre de 2026; Sprint 2, 29 de octubre–11 de noviembre; incremento del corte III, 12 de noviembre–3 de diciembre. Las seis historias pendientes permanecen sin sprint confirmado en el tablero.
+
+| Fecha supuesta | Backlog | To do | In progress | In review | Done | Puntos restantes |
+|---|---:|---:|---:|---:|---:|---:|
+| 15 oct | 15 | 0 | 0 | 0 | 0 | 68 |
+| 28 oct | 12 | 0 | 1 | 0 | 2 | 60 |
+| 11 nov | 10 | 1 | 1 | 0 | 3 | 55 |
+| 26 nov | 6 | 1 | 2 | 1 | 5 | 42 |
+| 3 dic, estado observado | 6 | 0 | 0 | 1 | 8 | 29 |
+
+El burndown ilustrativo usa los puntos restantes 68, 60, 55, 42 y 29. El CFD ilustrativo apila las cinco columnas de la tabla; cada fila suma 15 historias. El último punto corresponde al estado real observado, mientras los anteriores son ejemplos. Las subtareas se excluyen de esta tabla.
+
+Para ejemplificar Cycle Time, si las ocho historias terminadas hubieran entrado a In progress los días 20 oct, 22 oct, 2 nov, 18 nov, 20 nov, 22 nov, 25 nov y 27 nov, y todas hubieran entrado a Done el 3 dic, sus duraciones aproximadas serían 44, 42, 31, 15, 13, 11, 8 y 6 días. La mediana ilustrativa sería 14 días y el percentil 85 sería 42 días (rango más próximo). Estas fechas de inicio son supuestos: el Cycle Time real sigue sin poder calcularse desde el historial disponible.
