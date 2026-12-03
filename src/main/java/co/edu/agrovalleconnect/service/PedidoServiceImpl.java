@@ -12,9 +12,10 @@ import co.edu.agrovalleconnect.model.Producto;
 import co.edu.agrovalleconnect.repository.CompradorRepository;
 import co.edu.agrovalleconnect.repository.PedidoRepository;
 import co.edu.agrovalleconnect.repository.ProductoRepository;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -119,5 +120,13 @@ public class PedidoServiceImpl implements PedidoService {
     eventPublisher.publishEvent(
         new PedidoConfirmadoEvent(guardado.getId(), pedido.getComprador().getCorreo()));
     return PedidoRespuestaDTO.desde(guardado);
+  }
+
+  /** Devuelve el historial del comprador autenticado, con las líneas y precios guardados. */
+  @Override
+  public List<PedidoRespuestaDTO> listarPorComprador(final Long compradorId) {
+    return pedidoRepository.findAllWithDetailsByCompradorId(compradorId).stream()
+        .map(PedidoRespuestaDTO::desde)
+        .toList();
   }
 }
