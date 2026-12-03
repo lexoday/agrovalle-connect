@@ -8,15 +8,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import co.edu.agrovalleconnect.dto.ProductorRespuestaDTO;
 import co.edu.agrovalleconnect.exception.ProductorNoEncontradoException;
 import co.edu.agrovalleconnect.service.ProductorService;
+import co.edu.agrovalleconnect.config.SecurityConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Pruebas MockMvc de consulta del perfil de productor (HU-07). */
 @WebMvcTest(ProductorController.class)
+@Import(SecurityConfig.class)
 class ProductorControllerTest {
 
   @Autowired private MockMvc mockMvc;

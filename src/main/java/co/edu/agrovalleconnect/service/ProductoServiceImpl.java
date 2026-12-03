@@ -12,6 +12,9 @@ import co.edu.agrovalleconnect.repository.MunicipioRepository;
 import co.edu.agrovalleconnect.repository.ProductoRepository;
 import co.edu.agrovalleconnect.repository.ProductorRepository;
 import java.util.List;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import co.edu.agrovalleconnect.dto.PrecioPromedioDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class ProductoServiceImpl implements ProductoService {
+
+  private static final int MAX_DIAS_PROMEDIO = 365;
 
   private final ProductoRepository repository;
   private final ProductorRepository productorRepository;
@@ -87,5 +92,16 @@ public class ProductoServiceImpl implements ProductoService {
       productos = repository.findAll();
     }
     return productos.stream().map(ProductoDTO::desde).toList();
+  }
+
+  /** Calcula el promedio para las publicaciones dentro de la ventana solicitada. */
+  public PrecioPromedioDTO promedio(
+      final String municipio, final String categoria, final int dias) {
+    if (dias < 1 || dias > MAX_DIAS_PROMEDIO) {
+      throw new IllegalArgumentException("Los días deben estar entre 1 y 365");
+    }
+    BigDecimal promedio =
+        repository.promedioPrecio(municipio, categoria, LocalDateTime.now().minusDays(dias));
+    return new PrecioPromedioDTO(municipio, categoria, dias, promedio);
   }
 }

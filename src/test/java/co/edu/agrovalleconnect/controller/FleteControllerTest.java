@@ -6,16 +6,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import co.edu.agrovalleconnect.service.CalculadorFleteService;
+import co.edu.agrovalleconnect.config.SecurityConfig;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Pruebas MockMvc del endpoint de fletes (patrón Strategy). */
 @WebMvcTest(FleteController.class)
+@Import(SecurityConfig.class)
 class FleteControllerTest {
 
   @Autowired private MockMvc mockMvc;
